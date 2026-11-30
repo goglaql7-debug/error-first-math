@@ -6,6 +6,7 @@ const targets = {
   plan: { table: "learning_plans", statuses: ["active", "archived"] },
   lesson: { table: "lessons", statuses: ["published", "archived"] },
   group: { table: "student_groups", statuses: ["active", "completed", "archived"] },
+  quiz: { table: "quizzes", statuses: ["published", "archived"] },
 };
 
 export async function onRequestPost({ request, env, data }) {
