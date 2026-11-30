@@ -60,8 +60,15 @@ export async function onRequestPost({ request, env, data }) {
   }
   if (!await canManageLesson(env, user, lessonId)) return json({ error: "Bu darsga test qo‘sha olmaysiz." }, 403);
 
+  const existing = await env.DB.prepare("SELECT id FROM quizzes WHERE lesson_id = ? LIMIT 1").bind(lessonId).first();
+  if (existing) return json({ error: "Bu dars uchun test yaratilgan. Bitta darsga bitta test biriktiriladi." }, 409);
+
   const id = newId();
-  await env.DB.prepare("INSERT INTO quizzes (id, lesson_id, title, required_score, status) VALUES (?, ?, ?, ?, 'draft')")
-    .bind(id, lessonId, title, requiredScore).run();
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO quizzes (id, lesson_id, title, required_score, status) VALUES (?, ?, ?, ?, 'draft')")
+      .bind(id, lessonId, title, requiredScore),
+    env.DB.prepare("UPDATE lessons SET required_score = ? WHERE id = ?")
+      .bind(requiredScore, lessonId),
+  ]);
   return json({ id, title, lessonId, requiredScore, status: "draft" }, 201);
 }
