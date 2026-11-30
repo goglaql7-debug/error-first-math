@@ -1,4 +1,5 @@
 import { json } from "../../../../_lib/auth.js";
+import { reserveMediaOperation } from "../../../../_lib/limits.js";
 
 export async function onRequestGet({ request, env, data, params }) {
   const user = data.user;
@@ -53,6 +54,8 @@ export async function onRequestGet({ request, env, data, params }) {
 
   if (!lesson?.videoKey) return json({ error: "Video topilmadi yoki sizda ruxsat yo‘q." }, 404);
   if (!env.MEDIA) return json({ error: "Video ombori hali ulanmagan." }, 503);
+
+  if (!await reserveMediaOperation(env, "classB")) return json({ error: "Bepul video foydalanish chegarasiga yetdi. Keyinroq qayta urinib ko‘ring." }, 429);
 
   const object = await env.MEDIA.get(lesson.videoKey, {
     onlyIf: request.headers,
