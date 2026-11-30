@@ -28,4 +28,4 @@ Telegram Mini App hozirgi GitHub Pages manzilidan yangi Pages domeniga o‘tkazi
 
 ## Hozirgi qamrov
 
-Branch’da hozir login/sessiya, rollar, hisoblar, kurs va tariflar, o‘quv reja, darslarga tarif ruxsati, guruhlar, video yuklash/ko‘rish, testlar va 70% natija darvozasi uchun poydevor bor. Davomat va uy vazifasi API’lari qo‘shilgan; ularning o‘qituvchi/rahbar ekranlari hamda yakuniy joylashdan oldingi tekshiruvlar hali bajarilishi kerak.
+Branch’da login/sessiya, rollar, hisoblar, kurs va tariflar, o‘quv reja, darslarga tarif ruxsati, guruhlar, video yuklash/ko‘rish, testlar va 70% natija darvozasi bor. O‘qituvchi guruh ekranida davomat, dars jadvali, vazifalar va baholash ham qo‘shilgan; o‘quvchi ekranida kurslar, testlar va vazifalar bor. Reyting, sertifikat, daraja yakuni va sifat nazorati kabi keyingi ERP bo‘limlari hali bu scope’ga kiritilmagan. Tizim deploy qilinmagan va ishga tushirishdan oldin tekshiruvlar bajarilishi kerak.
