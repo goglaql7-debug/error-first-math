@@ -123,6 +123,7 @@
       if(currentUser.role==="teacher" && currentView==="home") return await teacherHome();
       if(currentUser.role==="teacher" && currentView==="groups") return await teacherHome();
       if(currentUser.role==="student" && (currentView==="home" || currentView==="courses")) return await studentHome();
+      if(currentUser.role==="student" && currentView==="assignments") return await studentAssignmentsView();
       main.innerHTML=head("Bo‘lim tayyorlanmoqda","Bu bo‘lim O‘quv bo‘limining keyingi qismida ulanadi.");
     } catch(err) { main.innerHTML=head("Ma’lumot yuklanmadi","")+notice(err.message,"error"); }
   }
@@ -227,6 +228,12 @@
       }).join("")+'</div><button class="btn" style="margin-top:12px">Javoblarni yuborish</button></form><div data-quiz-result></div></div>';
       mount.querySelector("[data-quiz-form]").onsubmit=async e=>{e.preventDefault();const answers={};for(const [key,value] of new FormData(e.currentTarget).entries())answers[key]=value;try{const result=await api("/api/student/quiz/"+encodeURIComponent(quizId),{method:"POST",body:JSON.stringify({answers})});mount.querySelector("[data-quiz-result]").innerHTML=notice("Natija: "+result.score+"%. "+result.message,result.passed?"success":"error");if(result.passed)setTimeout(()=>studentHome(),1200);}catch(err){mount.querySelector("[data-quiz-result]").innerHTML=notice(err.message,"error");}};
     } catch(err) {mount.innerHTML=notice(err.message,"error");}
+  }
+  async function studentAssignmentsView() {
+    const d=await api("/api/student/assignments"),items=d.assignments||[];
+    const cards=items.map(a=>'<div class="card"><div class="row"><div><h3>'+esc(a.title)+'</h3><div class="muted small">'+esc(a.groupTitle)+(a.lessonTitle?" · "+esc(a.lessonTitle):"")+'</div></div><span class="badge '+(a.score!==null?"":"gray")+'">'+(a.score!==null?"Baho: "+esc(a.score):a.submittedAt?"Tekshirilmoqda":"Yuborilmagan")+'</span></div><p>'+esc(a.instructions||"")+'</p><p class="muted small">Topshirish muddati: '+esc(a.dueAt||"Ko‘rsatilmagan")+'</p><form data-assignment-form="'+esc(a.id)+'"><div class="field"><label>Javobingiz</label><textarea name="response" rows="4" maxlength="10000" required>'+esc(a.response||"")+'</textarea></div><button class="btn">'+(a.response?"Javobni yangilash":"Vazifani yuborish")+'</button></form>'+(a.feedback?notice("O‘qituvchi fikri: "+a.feedback,"success"):"")+'</div>').join("");
+    main.innerHTML=head("Vazifalar","O‘qituvchi bergan vazifalar va fikrlar")+'<div class="stack">'+(cards||'<div class="card empty">Hozircha vazifa yo‘q</div>')+'</div>';
+    main.querySelectorAll("[data-assignment-form]").forEach(form=>form.onsubmit=async e=>{e.preventDefault();const f=new FormData(form);try{await api("/api/student/assignments",{method:"POST",body:JSON.stringify({assignmentId:form.dataset.assignmentForm,response:f.get("response")})});await studentAssignmentsView();}catch(err){form.insertAdjacentHTML("beforeend",notice(err.message,"error"));}});
   }
   async function load() {
     try {
