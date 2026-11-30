@@ -32,16 +32,22 @@ export async function onRequestPost({request,env,data}) {
   if(!requireSameOrigin(request))return json({error:"Origin noto‘g‘ri."},403);
   const body=await readJson(request);
   const sessionId=typeof body?.sessionId==="string"?body.sessionId:"";
-  const records=Array.isArray(body?.records)?body.records.slice(0,200):[];
+  const records=Array.isArray(body?.records)?body.records.slice(0,90):[];
   if(!sessionId||!records.length||!await canManageSession(env,user,sessionId))return json({error:"Dars yoki davomat ma’lumotlari noto‘g‘ri."},400);
   const session=await env.DB.prepare("SELECT group_id AS groupId FROM group_sessions WHERE id=?").bind(sessionId).first();
   const allowed=new Set(["present","late","absent","excused"]);
   const statements=[];
   for(const record of records){
     if(typeof record?.enrollmentId!=="string"||!allowed.has(record.status)||typeof record.note!=="string"||record.note.length>500)return json({error:"Davomat yozuvini tekshiring."},400);
-    const member=await env.DB.prepare("SELECT id FROM enrollments WHERE id=? AND group_id=? AND status='active'")
-      .bind(record.enrollmentId,session.groupId).first();
-    if(!member)return json({error:"O‘quvchi ushbu guruhga tegishli emas."},400);
+  }
+  const enrollmentIds=[...new Set(records.map(record=>record.enrollmentId))];
+  if(enrollmentIds.length!==records.length)return json({error:"Davomat ro‘yxatida takroriy o‘quvchi bor."},400);
+  const placeholders=enrollmentIds.map(()=>"?").join(",");
+  const members=await env.DB.prepare(
+    "SELECT id FROM enrollments WHERE group_id=? AND status='active' AND id IN ("+placeholders+")"
+  ).bind(session.groupId,...enrollmentIds).all();
+  if((members.results||[]).length!==enrollmentIds.length)return json({error:"O‘quvchi ushbu guruhga tegishli emas."},400);
+  for(const record of records){
     statements.push(env.DB.prepare(
       `INSERT INTO attendance(session_id,enrollment_id,status,note,marked_by,marked_at)
        VALUES(?,?,?,?,?,datetime('now'))
