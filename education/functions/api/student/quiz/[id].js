@@ -9,6 +9,7 @@ async function accessibleQuiz(env, studentId, quizId) {
      JOIN plan_sections s ON s.id = l.section_id
      JOIN learning_plans p ON p.id = s.plan_id
      JOIN tariff_lessons current_access ON current_access.lesson_id = l.id
+     JOIN tariffs current_tariff ON current_tariff.id = current_access.tariff_id AND current_tariff.status = 'active'
      JOIN enrollments e ON e.student_id = ? AND e.course_id = p.course_id
           AND e.tariff_id = current_access.tariff_id AND e.status = 'active'
           AND (e.ends_on IS NULL OR e.ends_on >= date('now'))
