@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Error-First Math — Xomaki Prototip</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+    p { margin: 0 0 10px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.15);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .q-box {
+      background: var(--card-2);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--card-2);
+      color: var(--text);
+    }
+    button:hover { filter: brightness(1.08); }
+    .primary { background: var(--accent); color: #082f49; width: 100%; }
+    .ok-btn { background: var(--ok); color: #052e16; }
+    .err-tag { color: #fca5a5; font-weight: 600; font-size: 13px; }
+    .ok-tag { color: #86efac; font-weight: 600; font-size: 13px; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .hidden { display: none; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: var(--card-2);
+      color: var(--text);
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="badge">XOMAKI MVP • XATO-BIRINCHI TIZIM</div>
+    <h1 id="userTitle">Salom, o‘quvchi!</h1>
+    <p>Tizim avval zaif nuqtangizni topadi, keyin faqat o‘sha xatoni tuzatadigan mashq beradi.</p>
+    <div class="stat-row"><span>Bajarilgan sikllar:</span><strong id="cycleCount">0</strong></div>
+    <div class="stat-row"><span>Aniqlangan xato tiplari:</span><strong id="errorSummary">Hali yo‘q</strong></div>
+  </div>
+
+  <!-- 1. DIAGNOSTIKA -->
+  <div class="card" id="diagCard">
+    <h2>1. Tezkor Diagnostika (<span id="qIndex">1</span>/5)</h2>
+    <div class="q-box" id="qText"></div>
+    <div class="opts" id="qOpts"></div>
+    <p style="font-size:12px;">Agar xato qilsangiz, qayerda adashganingizni belgilang (yoki javob tanlang):</p>
+    <div class="opts" id="errTypeOpts">
+      <button onclick="setErrorType('Hisob/ishora')">Hisob / ishora</button>
+      <button onclick="setErrorType('Formula/qoida')">Formula / qoida</button>
+      <button onclick="setErrorType('Shartni o‘qish')">Shartni o‘qish</button>
+      <button onclick="setErrorType('Vaqt/shoshilish')">Vaqt / shoshilish</button>
+    </div>
+    <div id="feedback" style="margin-top:8px; min-height:20px;"></div>
+    <button class="primary hidden" id="nextQBtn" onclick="nextQuestion()">Keyingi savol →</button>
+  </div>
+
+  <!-- 2. XATO-BIRINCHI MASHQ -->
+  <div class="card hidden" id="fixCard">
+    <h2>2. Xato-Birinchi Tuzatish Mashqi</h2>
+    <p id="fixReason"></p>
+    <div class="q-box" id="fixQuestion"></div>
+    <input type="text" id="fixAnswer" placeholder="Javobni kiriting (masalan: 7)" />
+    <button class="primary ok-btn" onclick="checkFix()">Tekshirish va siklni yakunlash</button>
+    <div id="fixFeedback" style="margin-top:10px;"></div>
+  </div>
+
+  <!-- 3. YAKUN -->
+  <div class="card hidden" id="doneCard">
+    <h2>3. Sikl yakunlandi!</h2>
+    <p>Zaif nuqta ustida ishlandi. Endi yangi diagnostika siklini boshlashingiz yoki natijani ko‘rishingiz mumkin.</p>
+    <button class="primary" onclick="restartCycle()">Yangi sikl boshlash</button>
+  </div>
+</div>
+
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u && u.first_name) {
+      document.getElementById("userTitle").textContent = `Salom, ${u.first_name}!`;
+    }
+  }
+
+  const questions = [
+    {
+      text: "2x - 6 = 10 bo‘lsa, x nechaga teng?",
+      opts: ["2", "8", "16", "4"],
+      ans: "8",
+      defaultErr: "Hisob/ishora"
+    },
+    {
+      text: "Kvadratning perimetri 28 ga teng. Yuzi nechaga teng?",
+      opts: ["49", "196", "28", "14"],
+      ans: "49",
+      defaultErr: "Formula/qoida"
+    },
+    {
+      text: "Do‘konda 120 ta daftar bor edi. Avval 25%, keyin qolganining 10 tasi sotildi. Nechta qoldi?",
+      opts: ["80", "90", "65", "95"],
+      ans: "80",
+      defaultErr: "Shartni o‘qish"
+    },
+    {
+      text: "(-3)² + (-2)³ qiymatini toping.",
+      opts: ["1", "17", "-17", "-1"],
+      ans: "1",
+      defaultErr: "Hisob/ishora"
+    },
+    {
+      text: "3x + 5 = 20 tenglamada x + 5 ni toping.",
+      opts: ["10", "5", "15", "25"],
+      ans: "10",
+      defaultErr: "Vaqt/shoshilish"
+    }
+  ];
+
+  const fixBank = {
+    "Hisob/ishora": {
+      reason: "Sizda asosiy xato tipi: **Hisob / ishora**. Minus ishorasi va ishorani ko‘chirishga alohida e’tibor bering.",
+      q: "3x - 9 = 12 tenglamada x nechaga teng? (Faqat son yozing)",
+      ans: "7"
+    },
+    "Formula/qoida": {
+      reason: "Sizda asosiy xato tipi: **Formula / qoida**. Avval qoidani eslang, keyin hisoblang.",
+      q: "Perimetri 36 bo‘lgan kvadratning tomoni nechaga teng? (Faqat son yozing)",
+      ans: "9"
+    },
+    "Shartni o‘qish": {
+      reason: "Sizda asosiy xato tipi: **Shartni o‘qish**. Har bir gapni bo‘lib o‘qing: nimadan qancha kamaydi?",
+      q: "100 ta kitobning 20% i o‘qildi, keyin yana 15 ta o‘qildi. Nechta o‘qilmagan kitob qoldi?",
+      ans: "65"
+    },
+    "Vaqt/shoshilish": {
+      reason: "Sizda asosiy xato tipi: **Vaqt / shoshilish**. Savol nimani so‘rayotganini oxirigacha o‘qing.",
+      q: "Agar 2a = 14 bo‘lsa, a + 3 nechaga teng?",
+      ans: "10"
+    }
+  };
+
+  let idx = 0;
+  let chosenErr = null;
+  let errors = [];
+  let cycles = Number(localStorage.getItem("efm_cycles") || 0);
+
+  function updateStats() {
+    document.getElementById("cycleCount").textContent = cycles;
+    document.getElementById("errorSummary").textContent = errors.length ? errors.join(", ") : "Hali yo‘q";
+  }
+
+  function renderQ() {
+    chosenErr = null;
+    document.getElementById("feedback").innerHTML = "";
+    document.getElementById("nextQBtn").classList.add("hidden");
+    const q = questions[idx];
+    document.getElementById("qIndex").textContent = idx + 1;
+    document.getElementById("qText").textContent = q.text;
+    const optsEl = document.getElementById("qOpts");
+    optsEl.innerHTML = "";
+    q.opts.forEach(opt => {
+      const b = document.createElement("button");
+      b.textContent = opt;
+      b.onclick = () => selectAnswer(opt);
+      optsEl.appendChild(b);
+    });
+  }
+
+  function setErrorType(type) {
+    chosenErr = type;
+    document.getElementById("feedback").innerHTML = `<span class="err-tag">Xato sababi tanlandi: ${type}</span>`;
+    document.getElementById("nextQBtn").classList.remove("hidden");
+  }
+
+  function selectAnswer(opt) {
+    const q = questions[idx];
+    const fb = document.getElementById("feedback");
+    if (opt === q.ans) {
+      fb.innerHTML = `<span class="ok-tag">To‘g‘ri!</span>`;
+    } else {
+      const err = chosenErr || q.defaultErr;
+      errors.push(err);
+      fb.innerHTML = `<span class="err-tag">Noto‘g‘ri (to‘g‘ri javob: ${q.ans}). Sabab: ${err}</span>`;
+    }
+    document.getElementById("nextQBtn").classList.remove("hidden");
+  }
+
+  function nextQuestion() {
+    idx++;
+    if (idx < questions.length) {
+      renderQ();
+    } else {
+      startFixStage();
+    }
+  }
+
+  function getTopError() {
+    if (!errors.length) return "Vaqt/shoshilish";
+    const counts = {};
+    errors.forEach(e => counts[e] = (counts[e] || 0) + 1);
+    return Object.entries(counts).sort((a,b) => b[1] - a[1])[0][0];
+  }
+
+  function startFixStage() {
+    document.getElementById("diagCard").classList.add("hidden");
+    document.getElementById("fixCard").classList.remove("hidden");
+    const topErr = getTopError();
+    const item = fixBank[topErr];
+    document.getElementById("fixReason").textContent = item.reason.replace(/\*\*/g, "");
+    document.getElementById("fixQuestion").textContent = item.q;
+  }
+
+  function checkFix() {
+    const val = document.getElementById("fixAnswer").value.trim();
+    const topErr = getTopError();
+    const expected = fixBank[topErr].ans;
+    const fb = document.getElementById("fixFeedback");
+    if (val === expected) {
+      cycles++;
+      localStorage.setItem("efm_cycles", cycles);
+      updateStats();
+      fb.innerHTML = `<span class="ok-tag">Zo‘r! Tuzatish mashqi bajarildi.</span>`;
+      setTimeout(() => {
+        document.getElementById("fixCard").classList.add("hidden");
+        document.getElementById("doneCard").classList.remove("hidden");
+      }, 700);
+    } else {
+      fb.innerHTML = `<span class="err-tag">Hali aniq emas. Qayta hisoblab ko‘ring.</span>`;
+    }
+  }
+
+  function restartCycle() {
+    idx = 0;
+    errors = [];
+    updateStats();
+    document.getElementById("doneCard").classList.add("hidden");
+    document.getElementById("diagCard").classList.remove("hidden");
+    renderQ();
+  }
+
+  updateStats();
+  renderQ();
+</script>
+</body>
+</html>
