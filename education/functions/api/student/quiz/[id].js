@@ -1,4 +1,4 @@
-import { json, newId, readJson, requireSameOrigin } from "../../../_lib/auth.js";
+import { json, newId, readJson, requireSameOrigin } from "../../../../_lib/auth.js";
 
 async function accessibleQuiz(env, studentId, quizId) {
   return env.DB.prepare(
