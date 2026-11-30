@@ -95,8 +95,8 @@
     if(setupForm) setupForm.onsubmit=async e=>{e.preventDefault();const f=new FormData(setupForm);try{await api("/api/bootstrap",{method:"POST",headers:{"x-bootstrap-secret":String(f.get("secret"))},body:JSON.stringify({login:f.get("login"),fullName:f.get("fullName"),password:f.get("password")})});await load();}catch(err){showAuth(err.message,true);}};
   }
   const navs = {
-    leader:[["home","▦","Bosh sahifa"],["accounts","♙","Hisoblar"],["courses","▤","Kurslar"],["curriculum","▧","O‘quv reja"],["groups","▣","Guruhlar"]],
-    teacher:[["home","▦","Bosh sahifa"],["groups","▣","Mening guruhlarim"]],
+    leader:[["home","▦","Bosh sahifa"],["accounts","♙","Hisoblar"],["courses","▤","Kurslar"],["curriculum","▧","O‘quv reja"],["tests","✓","Testlar"],["groups","▣","Guruhlar"]],
+    teacher:[["home","▦","Bosh sahifa"],["groups","▣","Mening guruhlarim"],["tests","✓","Testlar"]],
     student:[["home","▦","Bosh sahifa"],["courses","▤","Mening kurslarim"]]
   };
   function shell() {
@@ -119,6 +119,7 @@
       if(currentUser.role==="leader" && currentView==="courses") return await coursesView();
       if(currentUser.role==="leader" && currentView==="curriculum") return await curriculumView();
       if(currentUser.role==="leader" && currentView==="groups") return await groupsView();
+      if(["leader","teacher"].includes(currentUser.role) && currentView==="tests") return await quizzesView();
       if(currentUser.role==="teacher" && currentView==="home") return await teacherHome();
       if(currentUser.role==="teacher" && currentView==="groups") return await teacherHome();
       if(currentUser.role==="student" && (currentView==="home" || currentView==="courses")) return await studentHome();
@@ -190,6 +191,17 @@
     main.querySelectorAll("[data-plan-id]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/status",{method:"POST",body:JSON.stringify({type:"plan",id:b.dataset.planId,status:"active"})});await render();}catch(err){alert(err.message);}});
     main.querySelectorAll("[data-lesson-id]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/status",{method:"POST",body:JSON.stringify({type:"lesson",id:b.dataset.lessonId,status:"published"})});await render();}catch(err){alert(err.message);}});
     main.querySelectorAll("[data-upload-video]").forEach(b=>b.onclick=async()=>{const input=main.querySelector('[data-video-file="'+b.dataset.uploadVideo+'"]');const file=input?.files?.[0];if(!file){alert("Avval MP4 yoki WebM video tanlang.");return;}const form=new FormData();form.append("video",file);try{const response=await fetch("/api/admin/lessons/"+encodeURIComponent(b.dataset.uploadVideo)+"/video",{method:"POST",credentials:"same-origin",body:form});const result=await response.json();if(!response.ok)throw new Error(result.error||"Video yuklanmadi.");alert("Video yuklandi.");await render();}catch(err){alert(err.message);}});
+  }
+  async function quizzesView() {
+    const [ld,qd]=await Promise.all([api("/api/teacher/lessons"),api("/api/admin/quizzes")]);
+    const lessons=ld.lessons||[],quizzes=qd.quizzes||[];
+    const cards=quizzes.map(q=>'<div class="card" style="margin-top:12px"><div class="row"><div><h3>'+esc(q.title)+'</h3><div class="muted small">'+esc(q.lessonTitle)+' · O‘tish: '+esc(q.requiredScore)+'% · '+esc(q.questionCount)+' savol</div></div><div><span class="badge '+(q.status==="published"?"":"gray")+'">'+esc(q.status)+'</span> '+(currentUser.role==="leader"&&q.status==="draft"?'<button class="btn secondary" data-publish-quiz="'+esc(q.id)+'">Nashr qilish</button>':"")+'</div></div><details style="margin-top:12px"><summary class="btn ghost" style="display:inline-block">Savol qo‘shish</summary><form data-question-form="'+esc(q.id)+'"><div class="field"><label>Savol matni</label><textarea name="prompt" required></textarea></div><div class="form-grid"><div class="field"><label>A varianti</label><input name="A" required></div><div class="field"><label>B varianti</label><input name="B" required></div><div class="field"><label>C varianti</label><input name="C" required></div><div class="field"><label>D varianti</label><input name="D" required></div></div><div class="form-grid"><div class="field"><label>To‘g‘ri javob</label><select name="answerKey"><option>A</option><option>B</option><option>C</option><option>D</option></select></div><div class="field"><label>Xato turi (ixtiyoriy)</label><select name="errorType"><option value="">Belgilanmaydi</option><option value="calculation">Hisob/ishora</option><option value="rule">Formula/qoida</option><option value="reading">Shartni o‘qish</option><option value="time">Vaqt/shoshilish</option></select></div></div><div class="field"><label>Tushuntirish</label><textarea name="explanation"></textarea></div><button class="btn">Savolni saqlash</button><div class="question-result"></div></form></details></div>').join("");
+    main.innerHTML=head("Testlar","Darsga test qo‘shish, savollar kiritish va testni nashr qilish")+
+      '<div class="card"><h3>Yangi test</h3><form id="quizForm" class="form-grid"><div class="field"><label>Dars</label><select name="lessonId" required><option value="">Tanlang</option>'+lessons.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.courseTitle)+' · '+esc(l.title)+'</option>').join("")+'</select></div><div class="field"><label>Test nomi</label><input name="title" required></div><div class="field"><label>O‘tish foizi</label><input type="number" name="requiredScore" value="70" min="0" max="100" required></div><div class="form-actions"><button class="btn">Test yaratish</button></div><div id="quizResult"></div></form></div>'+
+      (cards||'<div class="card empty" style="margin-top:12px">Hozircha test yaratilmagan</div>');
+    document.getElementById("quizForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/admin/quizzes",{method:"POST",body:JSON.stringify({lessonId:f.get("lessonId"),title:f.get("title"),requiredScore:Number(f.get("requiredScore"))})});await render();}catch(err){document.getElementById("quizResult").innerHTML=notice(err.message,"error");}};
+    main.querySelectorAll("[data-question-form]").forEach(form=>form.onsubmit=async e=>{e.preventDefault();const f=new FormData(form);try{await api("/api/admin/questions",{method:"POST",body:JSON.stringify({quizId:form.dataset.questionForm,prompt:f.get("prompt"),options:["A","B","C","D"].map(key=>({key,text:f.get(key)})),answerKey:f.get("answerKey"),errorType:f.get("errorType"),explanation:f.get("explanation")})});await render();}catch(err){form.querySelector(".question-result").innerHTML=notice(err.message,"error");}});
+    main.querySelectorAll("[data-publish-quiz]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/status",{method:"POST",body:JSON.stringify({type:"quiz",id:b.dataset.publishQuiz,status:"published"})});await render();}catch(err){alert(err.message);}});
   }
   async function teacherHome() {
     const d=await api("/api/teacher/home");const rows=(d.groups||[]).map(g=>'<div class="card"><div class="row"><div><h3>'+esc(g.title)+'</h3><div class="muted small">'+esc(g.courseTitle)+'</div></div><span class="badge">'+esc(g.activeStudents)+' o‘quvchi</span></div><p class="muted">'+esc(g.schedule||"Jadval kiritilmagan")+'</p></div>').join("");
