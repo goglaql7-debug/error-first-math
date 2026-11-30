@@ -8,7 +8,7 @@ export async function onRequestPatch({ request, env, data, params }) {
 
   const body = await readJson(request);
   const targetId = params.id;
-  const target = await env.DB.prepare("SELECT id, role, status FROM users WHERE id = ? AND role IN ('student', 'teacher')")
+  const target = await env.DB.prepare("SELECT id, login, role, status FROM users WHERE id = ? AND role IN ('student', 'teacher')")
     .bind(targetId).first();
   if (!target) return json({ error: "Hisob topilmadi." }, 404);
 
