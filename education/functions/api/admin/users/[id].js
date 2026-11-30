@@ -1,4 +1,4 @@
-import { createTemporaryPassword, hashPassword, json, readJson, requireSameOrigin, newId } from "../../../../_lib/auth.js";
+import { createTemporaryPassword, hashPassword, json, readJson, requireSameOrigin, newId } from "../../../_lib/auth.js";
 
 export async function onRequestPatch({ request, env, data, params }) {
   const actor = data.user;

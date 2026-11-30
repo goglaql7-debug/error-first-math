@@ -1,4 +1,4 @@
-import { json, readJson, requireSameOrigin, newId } from "../../../../_lib/auth.js";
+import { json, readJson, requireSameOrigin, newId } from "../../../_lib/auth.js";
 
 async function mayReviewAssignment(env,user,assignmentId) {
   if(user.role==="leader"&&!user.must_change_password)return true;

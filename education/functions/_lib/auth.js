@@ -40,24 +40,24 @@ export async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", hash: "SHA-256", salt, iterations: 310000 },
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 },
     key,
     256
   );
-  return "pbkdf2$310000$" + toBase64Url(salt) + "$" + toBase64Url(new Uint8Array(bits));
+  return "pbkdf2$100000$" + toBase64Url(salt) + "$" + toBase64Url(new Uint8Array(bits));
 }
 
 export async function verifyPassword(password, stored) {
   if (typeof stored !== "string") return false;
   const parts = stored.split("$");
-  if (parts.length !== 4 || parts[0] !== "pbkdf2" || parts[1] !== "310000") return false;
+  if (parts.length !== 4 || parts[0] !== "pbkdf2" || parts[1] !== "100000") return false;
   const saltText = parts[2].replace(/-/g, "+").replace(/_/g, "/");
   const expectedText = parts[3].replace(/-/g, "+").replace(/_/g, "/");
   const salt = Uint8Array.from(atob(saltText + "=".repeat((4 - saltText.length % 4) % 4)), c => c.charCodeAt(0));
   const expected = Uint8Array.from(atob(expectedText + "=".repeat((4 - expectedText.length % 4) % 4)), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", hash: "SHA-256", salt, iterations: 310000 },
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 },
     key,
     expected.length * 8
   );

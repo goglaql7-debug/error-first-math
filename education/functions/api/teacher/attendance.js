@@ -1,4 +1,4 @@
-import { json, newId, readJson, requireSameOrigin } from "../../../_lib/auth.js";
+import { json, newId, readJson, requireSameOrigin } from "../../_lib/auth.js";
 
 async function canManageSession(env,user,sessionId) {
   if(user.role==="leader"&&!user.must_change_password)return true;

@@ -1,8 +1,6 @@
 import { json, newId, requireSameOrigin } from "../../../../_lib/auth.js";
-import { reserveMediaOperation } from "../../../../_lib/limits.js";
 
-const MAX_FILE_BYTES = 50 * 1024 * 1024;
-const FREE_STORAGE_GUARD_BYTES = 9_500_000_000;
+const MAX_FILE_BYTES = 24 * 1024 * 1024;
 
 export async function onRequestPost({ request, env, data, params }) {
   const actor = data.user;
@@ -11,7 +9,6 @@ export async function onRequestPost({ request, env, data, params }) {
     return json({ error: "Video yuklash uchun o‘qituvchi yoki rahbar hisobi kerak." }, 403);
   }
   if (!requireSameOrigin(request)) return json({ error: "Origin noto‘g‘ri." }, 403);
-  if (!env.MEDIA) return json({ error: "Video ombori hali ulanmagan." }, 503);
 
   const lesson = await env.DB.prepare(
     `SELECT l.id, l.video_key AS videoKey, l.video_bytes AS videoBytes,
@@ -38,38 +35,22 @@ export async function onRequestPost({ request, env, data, params }) {
   const file = form.get("video");
   if (!file || typeof file.stream !== "function") return json({ error: "Video fayl tanlanmagan." }, 400);
   if (file.size < 1 || file.size > MAX_FILE_BYTES) {
-    return json({ error: "Video 50 MB dan kichik bo‘lishi kerak. Uni siqib, qayta yuklang." }, 413);
+    return json({ error: "Video 24 MB dan kichik bo‘lishi kerak. Uni siqib, qayta yuklang." }, 413);
   }
   if (!["video/mp4", "video/webm"].includes(file.type)) {
     return json({ error: "Hozircha MP4 yoki WebM video qabul qilinadi." }, 415);
   }
 
-  const usage = await env.DB.prepare("SELECT COALESCE(SUM(video_bytes), 0) AS bytes FROM lessons WHERE video_key IS NOT NULL")
-    .first();
-  const totalAfterReplace = Number(usage?.bytes || 0) - Number(lesson.videoBytes || 0) + file.size;
-  if (totalAfterReplace > FREE_STORAGE_GUARD_BYTES) {
-    return json({ error: "Bepul video saqlash chegarasiga yaqinlashdik. Eski videolarni olib tashlang yoki hajmini kamaytiring." }, 413);
+
+  const chunkSize = 512 * 1024;
+  const key = newId();
+  const statements = [env.DB.prepare("DELETE FROM video_chunks WHERE lesson_id=?").bind(lesson.id)];
+  for (let offset = 0; offset < file.size; offset += chunkSize) {
+    const bytes = await file.slice(offset, offset + chunkSize).arrayBuffer();
+    statements.push(env.DB.prepare("INSERT INTO video_chunks(lesson_id,seq,mime,bytes) VALUES(?,?,?,?)")
+      .bind(lesson.id, offset / chunkSize, file.type, bytes));
   }
-
-  if (!await reserveMediaOperation(env, "classA", lesson.videoKey ? 2 : 1)) return json({ error: "Bepul video foydalanish chegarasiga yetdi. Keyinroq qayta urinib ko‘ring." }, 429);
-
-  const key = "lessons/" + lesson.id + "/" + newId() + (file.type === "video/webm" ? ".webm" : ".mp4");
-  await env.MEDIA.put(key, file.stream(), {
-    httpMetadata: { contentType: file.type, cacheControl: "private, no-store" },
-    customMetadata: { lessonId: lesson.id, uploadedBy: actor.id },
-  });
-
-  try {
-    await env.DB.batch([
-      env.DB.prepare("UPDATE lessons SET video_key = ?, video_bytes = ? WHERE id = ?").bind(key, file.size, lesson.id),
-      env.DB.prepare("INSERT INTO audit_events (id, actor_id, event_type, details_json) VALUES (?, ?, 'lesson.video_uploaded', ?)")
-        .bind(newId(), actor.id, JSON.stringify({ lessonId: lesson.id, bytes: file.size })),
-    ]);
-  } catch {
-    await env.MEDIA.delete(key);
-    return json({ error: "Video saqlandi, lekin darsga biriktirilmadi. Qayta urinib ko‘ring." }, 500);
-  }
-
-  if (lesson.videoKey) await env.MEDIA.delete(lesson.videoKey);
-  return json({ ok: true, bytes: file.size });
+  statements.push(env.DB.prepare("UPDATE lessons SET video_key=?,video_bytes=? WHERE id=?").bind(key,file.size,lesson.id));
+  await env.DB.batch(statements);
+  return json({ok:true,bytes:file.size});
 }

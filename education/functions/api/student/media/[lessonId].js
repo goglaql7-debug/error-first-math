@@ -1,5 +1,4 @@
-import { json } from "../../../../_lib/auth.js";
-import { reserveMediaOperation } from "../../../../_lib/limits.js";
+import { json } from "../../../_lib/auth.js";
 
 export async function onRequestGet({ request, env, data, params }) {
   const user = data.user;
@@ -8,11 +7,11 @@ export async function onRequestGet({ request, env, data, params }) {
 
   let lesson;
   if (user.role === "leader") {
-    lesson = await env.DB.prepare("SELECT id, video_key AS videoKey FROM lessons WHERE id = ? AND status = 'published'")
+    lesson = await env.DB.prepare("SELECT id, video_key AS videoKey,video_bytes AS size FROM lessons WHERE id = ? AND status = 'published'")
       .bind(params.lessonId).first();
   } else if (user.role === "teacher") {
     lesson = await env.DB.prepare(
-      `SELECT l.id, l.video_key AS videoKey
+      `SELECT l.id, l.video_key AS videoKey,l.video_bytes AS size
        FROM lessons l
        JOIN plan_sections s ON s.id = l.section_id
        JOIN learning_plans p ON p.id = s.plan_id
@@ -23,7 +22,7 @@ export async function onRequestGet({ request, env, data, params }) {
     ).bind(params.lessonId, user.id).first();
   } else if (user.role === "student") {
     lesson = await env.DB.prepare(
-      `SELECT l.id, l.video_key AS videoKey
+      `SELECT l.id, l.video_key AS videoKey,l.video_bytes AS size
        FROM lessons l
        JOIN plan_sections s ON s.id = l.section_id
        JOIN learning_plans p ON p.id = s.plan_id AND p.status = 'active'
@@ -54,30 +53,29 @@ export async function onRequestGet({ request, env, data, params }) {
   }
 
   if (!lesson?.videoKey) return json({ error: "Video topilmadi yoki sizda ruxsat yo‘q." }, 404);
-  if (!env.MEDIA) return json({ error: "Video ombori hali ulanmagan." }, 503);
 
-  if (!await reserveMediaOperation(env, "classB")) return json({ error: "Bepul video foydalanish chegarasiga yetdi. Keyinroq qayta urinib ko‘ring." }, 429);
-
-  const object = await env.MEDIA.get(lesson.videoKey, {
-    onlyIf: request.headers,
-    range: request.headers,
-  });
-  if (!object) return json({ error: "Video topilmadi." }, 404);
-
-  const headers = new Headers();
-  object.writeHttpMetadata(headers);
-  headers.set("etag", object.httpEtag);
-  headers.set("accept-ranges", "bytes");
-  headers.set("cache-control", "private, no-store");
-  if (!("body" in object)) return new Response(null, { status: 412, headers });
-
-  let status = 200;
-  if (object.range) {
-    const start = object.range.offset ?? object.size - object.range.length;
-    const end = start + object.range.length - 1;
-    headers.set("content-range", "bytes " + start + "-" + end + "/" + object.size);
-    headers.set("content-length", String(object.range.length));
-    status = 206;
+  const size = lesson.size, chunkSize = 512 * 1024;
+  const range = request.headers.get("range");
+  const match = range && /^bytes=(\d*)-(\d*)$/.exec(range);
+  let start=0, end=size-1;
+  if(range) {
+    if(!match || !(match[1] || match[2])) return new Response(null,{status:416});
+    if(match[1]) { start=Number(match[1]); if(match[2]) end=Math.min(end,Number(match[2])); }
+    else start=Math.max(0,size-Number(match[2]));
+    if(start>end) return new Response(null,{status:416,headers:{"content-range":"bytes */"+size}});
   }
-  return new Response(object.body, { status, headers });
+  let seq=Math.floor(start/chunkSize);
+  const last=Math.floor(end/chunkSize);
+  const mime=await env.DB.prepare("SELECT mime FROM video_chunks WHERE lesson_id=? AND seq=0").bind(lesson.id).first("mime");
+  if(!mime) return json({error:"Video topilmadi."},404);
+  const stream=new ReadableStream({async pull(controller){
+    const bytes=await env.DB.prepare("SELECT bytes FROM video_chunks WHERE lesson_id=? AND seq=? AND EXISTS(SELECT 1 FROM lessons WHERE id=? AND video_key=?)").bind(lesson.id,seq,lesson.id,lesson.videoKey).first("bytes");
+    if(!bytes) {controller.error(new Error("Video yangilandi."));return;}
+    const offset=seq*chunkSize;
+    controller.enqueue(new Uint8Array(bytes).subarray(Math.max(0,start-offset),end-offset+1));
+    if(++seq>last) controller.close();
+  }});
+  const headers={"content-type":mime,"content-length":String(end-start+1),"accept-ranges":"bytes","cache-control":"private,no-store"};
+  if(range) headers["content-range"]="bytes "+start+"-"+end+"/"+size;
+  return new Response(stream,{headers,status:range?206:200});
 }

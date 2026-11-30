@@ -1,4 +1,4 @@
-import { cookieValue, sha256 } from "./_lib/auth.js";
+import { cookieValue, sha256 } from "../_lib/auth.js";
 
 export async function onRequest(context) {
   context.data.user = null;

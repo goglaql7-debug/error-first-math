@@ -1,4 +1,4 @@
-import { json, readJson, requireSameOrigin } from "../../../_lib/auth.js";
+import { json, readJson, requireSameOrigin } from "../../_lib/auth.js";
 
 export async function onRequestGet({env,data}) {
   const user=data.user;
