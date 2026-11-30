@@ -1,5 +1,30 @@
 import { json, readJson, requireSameOrigin, newId } from "../../../../_lib/auth.js";
 
+async function mayReviewAssignment(env,user,assignmentId) {
+  if(user.role==="leader"&&!user.must_change_password)return true;
+  if(user.role!=="teacher"||user.must_change_password)return false;
+  return Boolean(await env.DB.prepare(
+    `SELECT 1 FROM assignments a JOIN group_teachers gt ON gt.group_id=a.group_id
+     WHERE a.id=? AND gt.teacher_id=?`
+  ).bind(assignmentId,user.id).first());
+}
+
+export async function onRequestGet({env,data,params}) {
+  const user=data.user;
+  if(!user)return json({error:"Avval tizimga kiring."},401);
+  if(!["leader","teacher"].includes(user.role)||user.must_change_password)return json({error:"Ruxsat yo‘q."},403);
+  if(!await mayReviewAssignment(env,user,params.id))return json({error:"Vazifa topilmadi yoki sizga biriktirilmagan."},404);
+  const rows=await env.DB.prepare(
+    `SELECT e.id AS enrollmentId,u.full_name AS fullName,s.response_text AS response,
+            s.score,s.teacher_feedback AS feedback,s.submitted_at AS submittedAt
+     FROM assignment_submissions s
+     JOIN enrollments e ON e.id=s.enrollment_id
+     JOIN users u ON u.id=e.student_id
+     WHERE s.assignment_id=? ORDER BY u.full_name COLLATE NOCASE`
+  ).bind(params.id).all();
+  return json({submissions:rows.results||[]});
+}
+
 export async function onRequestPatch({request,env,data,params}) {
   const user=data.user;
   if(!user)return json({error:"Avval tizimga kiring."},401);
