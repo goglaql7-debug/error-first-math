@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Error-First Math — O‘quv bo‘limi</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{--ink:#14233b;--muted:#687791;--line:#e4eaf2;--paper:#fff;--bg:#f5f7fb;--blue:#2864ed;--blue-soft:#eef4ff;--green:#12865b;--red:#c33b4a;--shadow:0 14px 40px #1d33510c}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .hidden{display:none!important}.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+    .auth-card{width:min(440px,100%);background:var(--paper);padding:30px;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--blue);color:#fff;font-weight:900}
+    h1{font-size:25px;line-height:1.2;margin:24px 0 6px}h2{font-size:21px;margin:0 0 5px}h3{font-size:16px;margin:0}
+    .muted{color:var(--muted)}.small{font-size:13px}.field{display:grid;gap:6px;margin:14px 0}.field label{font-size:13px;font-weight:650}
+    input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864ed18}
+    .btn{border:0;border-radius:10px;background:var(--blue);color:white;padding:11px 16px;font-weight:700}.btn.secondary{background:var(--blue-soft);color:var(--blue)}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn.danger{background:#fff0f1;color:var(--red)}
+    .btn:disabled{opacity:.5;cursor:not-allowed}.full{width:100%}.notice{padding:11px 12px;border-radius:10px;background:var(--blue-soft);color:#244d9f;font-size:13px;margin:12px 0}.error{background:#fff0f1;color:#a52f3d}.success{background:#eaf8f1;color:#08754c}
+    .app{min-height:100vh}.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+    .top-actions{display:flex;align-items:center;gap:12px}.profile{font-size:13px;text-align:right}.profile strong{display:block}.role-label{color:var(--muted)}
+    .layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 64px)}
+    aside{background:#fff;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:6px}
+    .nav-btn{display:flex;align-items:center;gap:11px;padding:11px 13px;border:0;background:transparent;color:var(--muted);border-radius:10px;text-align:left;font-weight:600}
+    .nav-btn:hover,.nav-btn.active{background:var(--blue-soft);color:var(--blue)}.nav-icon{width:20px;text-align:center}
+    main{padding:28px;min-width:0;max-width:1440px;width:100%;margin:0 auto}.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.page-head p{margin:3px 0;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0}
+    .metric{font-size:27px;font-weight:800;line-height:1.2;margin-top:8px}.metric-label{font-size:13px;color:var(--muted)}
+    .stack{display:grid;gap:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.row + .row{margin-top:12px}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}table{width:100%;border-collapse:collapse;min-width:580px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:650;background:#fafbfd}tr:last-child td{border-bottom:0}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:10px}
+    .badge{display:inline-flex;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;background:#eaf8f1;color:var(--green)}.badge.gray{background:#f0f2f6;color:#66748b}.badge.gold{background:#fff5df;color:#9b6700}
+    .course-card{display:grid;gap:12px}.lesson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+    .mobile-menu{display:none}.empty{padding:24px;text-align:center;color:var(--muted)}
+    @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:720px){.topbar{padding:0 14px}.layout{display:block}aside{display:none;position:fixed;z-index:8;inset:64px 0 0 0;width:min(300px,86vw);box-shadow:0 20px 40px #14233b26}.aside-open aside{display:flex}.mobile-menu{display:inline-flex}main{padding:20px 14px}.profile{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:14px}.metric{font-size:23px}.page-head{align-items:flex-start}.form-grid{grid-template-columns:1fr}.auth-card{padding:24px}.topbar .brand{font-size:15px}}
+    @media(max-width:390px){.grid{grid-template-columns:1fr}.top-actions{gap:6px}}
+  </style>
+</head>
+<body>
+  <section id="auth" class="auth-wrap"></section>
+  <section id="app" class="app hidden">
+    <header class="topbar">
+      <div class="row" style="justify-content:flex-start">
+        <button id="menuToggle" class="btn ghost mobile-menu" aria-label="Menyuni ochish">☰</button>
+        <div class="brand"><span class="brand-mark">E</span><span>Error-First Math <span class="muted">· O‘quv bo‘limi</span></span></div>
+      </div>
+      <div class="top-actions"><div id="profile" class="profile"></div><button id="logout" class="btn ghost">Chiqish</button></div>
+    </header>
+    <div class="layout" id="layout">
+      <aside id="sidebar"></aside>
+      <main id="main"></main>
+    </div>
+  </section>
+
+<script>
+(() => {
+  const auth = document.getElementById("auth");
+  const app = document.getElementById("app");
+  const main = document.getElementById("main");
+  const sidebar = document.getElementById("sidebar");
+  const layout = document.getElementById("layout");
+  let currentUser = null;
+  let currentView = "home";
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  const roleNames = {leader:"Rahbar", teacher:"O‘qituvchi", student:"O‘quvchi"};
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  async function api(path, options={}) {
+    const response = await fetch(path, {
+      credentials:"same-origin",
+      ...options,
+      headers:{"content-type":"application/json",...(options.headers||{})}
+    });
+    const data = await response.json().catch(()=>({error:"Serverdan javob olinmadi."}));
+    if (!response.ok) throw new Error(data.error || "So‘rov bajarilmadi.");
+    return data;
+  }
+  function notice(text, kind="notice") { return '<div class="notice '+kind+'">'+esc(text)+'</div>'; }
+  function showAuth(message="", setup=false) {
+    app.classList.add("hidden"); auth.classList.remove("hidden");
+    auth.innerHTML = '<div class="auth-card"><div class="brand"><span class="brand-mark">E</span><span>Error-First Math</span></div><h1>'+(setup?"Rahbar hisobini sozlash":"Tizimga kirish")+'</h1><p class="muted">O‘quv bo‘limining xavfsiz boshqaruv paneli</p>'+
+      (message?notice(message,"error"):"")+
+      (setup?'<form id="setupForm"><div class="field"><label>Bir martalik sozlash kodi</label><input name="secret" required autocomplete="off"></div><div class="field"><label>Ism-familiya</label><input name="fullName" required minlength="2"></div><div class="field"><label>Rahbar logini</label><input name="login" required minlength="4" autocomplete="username"></div><div class="field"><label>Kuchli parol (kamida 12 belgi)</label><input name="password" type="password" required minlength="12" autocomplete="new-password"></div><button class="btn full">Rahbar hisobini yaratish</button></form><p class="small muted">Sozlash kodi faqat birinchi rahbar hisobini yaratish uchun ishlaydi.</p>':
+      '<form id="loginForm"><div class="field"><label>Login</label><input name="login" required autocomplete="username"></div><div class="field"><label>Parol</label><input name="password" type="password" required autocomplete="current-password"></div><button class="btn full">Kirish</button></form><button id="setupLink" class="btn ghost full hidden">Birinchi rahbarni sozlash</button>')+
+      '<p class="small muted">Hisobni rahbar beradi. Parolingizni boshqalarga yubormang.</p></div>';
+    const loginForm=document.getElementById("loginForm");
+    if(loginForm) loginForm.onsubmit=async e=>{e.preventDefault();const f=new FormData(loginForm);try{await api("/api/auth/login",{method:"POST",body:JSON.stringify({login:f.get("login"),password:f.get("password")})});await load();}catch(err){showAuth(err.message);}};
+    const setupLink=document.getElementById("setupLink");
+    if(setupLink){api("/api/auth/setup-status").then(x=>setupLink.classList.toggle("hidden",!x.available)).catch(()=>{});setupLink.onclick=()=>showAuth("",true);}
+    const setupForm=document.getElementById("setupForm");
+    if(setupForm) setupForm.onsubmit=async e=>{e.preventDefault();const f=new FormData(setupForm);try{await api("/api/bootstrap",{method:"POST",headers:{"x-bootstrap-secret":String(f.get("secret"))},body:JSON.stringify({login:f.get("login"),fullName:f.get("fullName"),password:f.get("password")})});await load();}catch(err){showAuth(err.message,true);}};
+  }
+  const navs = {
+    leader:[["home","▦","Bosh sahifa"],["accounts","♙","Hisoblar"],["courses","▤","Kurslar"],["curriculum","▧","O‘quv reja"],["groups","▣","Guruhlar"]],
+    teacher:[["home","▦","Bosh sahifa"],["groups","▣","Mening guruhlarim"]],
+    student:[["home","▦","Bosh sahifa"],["courses","▤","Mening kurslarim"]]
+  };
+  function shell() {
+    auth.classList.add("hidden");app.classList.remove("hidden");
+    document.getElementById("profile").innerHTML="<strong>"+esc(currentUser.fullName)+"</strong><span class='role-label'>"+esc(roleNames[currentUser.role])+"</span>";
+    sidebar.innerHTML=(navs[currentUser.role]||[]).map(([id,icon,label])=>'<button class="nav-btn '+(currentView===id?"active":"")+'" data-view="'+id+'"><span class="nav-icon">'+icon+'</span>'+label+'</button>').join("");
+    sidebar.querySelectorAll("[data-view]").forEach(button=>button.onclick=()=>{currentView=button.dataset.view;layout.classList.remove("aside-open");render();});
+    document.getElementById("menuToggle").onclick=()=>layout.classList.toggle("aside-open");
+    document.getElementById("logout").onclick=async()=>{try{await api("/api/auth/logout",{method:"POST",body:"{}"});}finally{currentUser=null;showAuth();}};
+    render();
+  }
+  function head(title, subtitle="") { return '<div class="page-head"><div><h2>'+esc(title)+'</h2><p>'+esc(subtitle)+'</p></div></div>'; }
+  function cardMetric(label,value) { return '<div class="card"><div class="metric-label">'+esc(label)+'</div><div class="metric">'+esc(value)+'</div></div>'; }
+  async function render() {
+    sidebar.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
+    main.innerHTML='<div class="empty">Yuklanmoqda…</div>';
+    try {
+      if(currentUser.role==="leader" && currentView==="home") return await leaderHome();
+      if(currentUser.role==="leader" && currentView==="accounts") return await accountsView();
+      if(currentUser.role==="leader" && currentView==="courses") return await coursesView();
+      if(currentUser.role==="leader" && currentView==="curriculum") return await curriculumView();
+      if(currentUser.role==="leader" && currentView==="groups") return await groupsView();
+      if(currentUser.role==="teacher" && currentView==="home") return await teacherHome();
+      if(currentUser.role==="teacher" && currentView==="groups") return await teacherHome();
+      if(currentUser.role==="student" && (currentView==="home" || currentView==="courses")) return await studentHome();
+      main.innerHTML=head("Bo‘lim tayyorlanmoqda","Bu bo‘lim O‘quv bo‘limining keyingi qismida ulanadi.");
+    } catch(err) { main.innerHTML=head("Ma’lumot yuklanmadi","")+notice(err.message,"error"); }
+  }
+  async function leaderHome() {
+    const d=await api("/api/leader/dashboard");const c=d.counts;
+    main.innerHTML=head("Bosh sahifa","O‘quv bo‘limining umumiy holati")+'<div class="grid">'+cardMetric("Faol o‘quvchilar",c.students)+cardMetric("Faol o‘qituvchilar",c.teachers)+cardMetric("Faol guruhlar",c.activeGroups)+cardMetric("Faol kurslar",c.activeCourses)+'</div><div class="card" style="margin-top:14px"><div class="row"><h3>O‘quv bo‘limi</h3><span class="badge">Ishchi poydevor</span></div><p class="muted">Hisoblar, kurslar, o‘quv reja va guruhlar shu paneldan boshqariladi.</p></div>';
+  }
+  async function accountsView() {
+    const [u,c,t,g]=await Promise.all([api("/api/admin/users"),api("/api/admin/courses"),api("/api/admin/tariffs"),api("/api/admin/groups")]);
+    const courses=c.courses||[],tariffs=t.tariffs||[],groups=g.groups||[];
+    const rows=(u.users||[]).map(x=>'<tr><td>'+esc(x.fullName)+'</td><td>'+esc(x.login)+'</td><td>'+esc(roleNames[x.role])+'</td><td>'+esc(x.courseTitle||"—")+'</td><td>'+esc(x.tariffTitle||"—")+'</td><td><span class="badge '+(x.status==="active"?"":"gray")+'">'+esc(x.status)+'</span></td></tr>').join("");
+    main.innerHTML=head("Hisoblar","O‘quvchi va o‘qituvchilarga alohida login berish")+
+      '<div class="card"><h3>Yangi hisob yaratish</h3><form id="accountForm"><div class="form-grid"><div class="field"><label>Ism-familiya</label><input name="fullName" required minlength="2"></div><div class="field"><label>Login</label><input name="login" required minlength="4" pattern="[A-Za-z0-9._-]{4,40}"></div><div class="field"><label>Rol</label><select name="role" id="newRole"><option value="student">O‘quvchi</option><option value="teacher">O‘qituvchi</option></select></div><div class="field student-only"><label>Kurs</label><select name="courseId" id="courseSelect" required><option value="">Kursni tanlang</option>'+courses.filter(x=>x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div><div class="field student-only"><label>Tarif</label><select name="tariffId" id="tariffSelect" required><option value="">Avval kursni tanlang</option></select></div><div class="field student-only"><label>Guruh (ixtiyoriy)</label><select name="groupId"><option value="">Guruhsiz</option>'+groups.filter(x=>x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div></div><div id="accountResult"></div><div class="form-actions"><button class="btn">Hisob ochish</button></div></form></div>'+
+      '<div class="card" style="margin-top:14px"><div class="row"><h3>Hisoblar ro‘yxati</h3><span class="muted small">'+(u.users||[]).length+' ta</span></div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Ism</th><th>Login</th><th>Rol</th><th>Kurs</th><th>Tarif</th><th>Holat</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="empty">Hozircha hisob yo‘q</td></tr>')+'</tbody></table></div></div>';
+    const roleSelect=document.getElementById("newRole"),courseSelect=document.getElementById("courseSelect"),tariffSelect=document.getElementById("tariffSelect");
+    roleSelect.onchange=()=>document.querySelectorAll(".student-only").forEach(x=>x.classList.toggle("hidden",roleSelect.value!=="student"));
+    courseSelect.onchange=()=>{const selected=courseSelect.value;tariffSelect.innerHTML='<option value="">Tarifni tanlang</option>'+tariffs.filter(x=>x.courseId===selected&&x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+' — '+Number(x.priceUzs).toLocaleString("uz-UZ")+' so‘m</option>').join("");};
+    document.getElementById("accountForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const result=document.getElementById("accountResult");try{const payload={login:f.get("login"),fullName:f.get("fullName"),role:f.get("role"),courseId:f.get("courseId"),tariffId:f.get("tariffId"),groupId:f.get("groupId")};const d=await api("/api/admin/accounts",{method:"POST",body:JSON.stringify(payload)});result.innerHTML=notice("Login: "+d.account.login+" · Vaqtinchalik parol: "+d.account.temporaryPassword+" · Bu parolni hozir o‘quvchiga bering. Birinchi kirishda almashtiradi.","success");e.currentTarget.reset();}catch(err){result.innerHTML=notice(err.message,"error");}};
+  }
+  async function coursesView() {
+    const [c,t]=await Promise.all([api("/api/admin/courses"),api("/api/admin/tariffs")]);
+    const rows=(c.courses||[]).map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.title)+'</td><td><span class="badge '+(x.status==="active"?"":"gray")+'">'+esc(x.status)+'</span></td><td>'+(x.status==="draft"?'<button class="btn secondary" data-activate="'+esc(x.id)+'">Faollashtirish</button>':'—')+'</td></tr>').join("");
+    const tariffRows=(t.tariffs||[]).map(x=>'<tr><td>'+esc(x.courseTitle)+'</td><td>'+esc(x.title)+'</td><td>'+Number(x.priceUzs).toLocaleString("uz-UZ")+' so‘m</td><td>'+esc(x.durationDays?x.durationDays+" kun":"Muddat cheklanmagan")+'</td></tr>').join("");
+    main.innerHTML=head("Kurslar","Kurs katalogi va har bir o‘quvchiga biriktiriladigan tariflar")+
+      '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))"><div class="card"><h3>Kurs qo‘shish</h3><form id="courseForm"><div class="field"><label>Kurs kodi</label><input name="code" placeholder="SAT-MATH" required></div><div class="field"><label>Kurs nomi</label><input name="title" required></div><div class="field"><label>Qisqa izoh</label><textarea name="description" rows="2"></textarea></div><button class="btn">Kurs yaratish</button><div id="courseResult"></div></form></div><div class="card"><h3>Tarif qo‘shish</h3><form id="tariffForm"><div class="field"><label>Kurs</label><select name="courseId" required><option value="">Tanlang</option>'+(c.courses||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div><div class="field"><label>Tarif nomi</label><input name="title" placeholder="Masalan: Online Premium" required></div><div class="field"><label>Narx (so‘m)</label><input name="priceUzs" type="number" min="0" required></div><div class="field"><label>Amal qilish muddati (kun)</label><input name="durationDays" type="number" min="1" placeholder="Bo‘sh qoldirilsa — cheklanmaydi"></div><button class="btn">Tarif yaratish</button><div id="tariffResult"></div></form></div></div>'+
+      '<div class="card" style="margin-top:14px"><h3>Kurslar</h3><div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Kod</th><th>Nomi</th><th>Holat</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="empty">Kurslar hali yo‘q</td></tr>')+'</tbody></table></div></div>'+
+      '<div class="card" style="margin-top:14px"><h3>Tariflar</h3><div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Kurs</th><th>Tarif</th><th>Narx</th><th>Muddat</th></tr></thead><tbody>'+(tariffRows||'<tr><td colspan="4" class="empty">Tariflar hali yo‘q</td></tr>')+'</tbody></table></div></div>';
+    document.getElementById("courseForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{const d=await api("/api/admin/courses",{method:"POST",body:JSON.stringify({code:f.get("code"),title:f.get("title"),description:f.get("description")})});document.getElementById("courseResult").innerHTML=notice("Kurs yaratildi. Faollashtirish uchun ro‘yxatni yangilang.","success");}catch(err){document.getElementById("courseResult").innerHTML=notice(err.message,"error");}};
+    document.getElementById("tariffForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/admin/tariffs",{method:"POST",body:JSON.stringify({courseId:f.get("courseId"),title:f.get("title"),priceUzs:Number(f.get("priceUzs")),durationDays:f.get("durationDays")||null})});document.getElementById("tariffResult").innerHTML=notice("Tarif qo‘shildi.","success");}catch(err){document.getElementById("tariffResult").innerHTML=notice(err.message,"error");}};
+    main.querySelectorAll("[data-activate]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/status",{method:"POST",body:JSON.stringify({type:"course",id:b.dataset.activate,status:"active"})});await render();}catch(err){alert(err.message);}});
+  }
+  async function groupsView() {
+    if(currentUser.role==="teacher") return teacherHome();
+    const [g,c]=await Promise.all([api("/api/admin/groups"),api("/api/admin/courses")]);
+    const rows=(g.groups||[]).map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.courseTitle)+'</td><td>'+esc(x.schedule||"—")+'</td><td><span class="badge '+(x.status==="active"?"":"gray")+'">'+esc(x.status)+'</span></td></tr>').join("");
+    main.innerHTML=head("Guruhlar","Faol guruhlarni ochish va kursga biriktirish")+'<div class="card"><h3>Yangi guruh</h3><form id="groupForm" class="form-grid"><div class="field"><label>Guruh nomi</label><input name="title" required></div><div class="field"><label>Kurs</label><select name="courseId" required><option value="">Tanlang</option>'+(c.courses||[]).filter(x=>x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div><div class="field"><label>Dars jadvali</label><input name="schedule" placeholder="Du/Ch/Ju, 18:00"></div><div class="form-actions"><button class="btn">Guruh yaratish</button></div><div id="groupResult"></div></form></div><div class="card" style="margin-top:14px"><h3>Guruhlar ro‘yxati</h3><div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Guruh</th><th>Kurs</th><th>Jadval</th><th>Holat</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="empty">Guruhlar hali yo‘q</td></tr>')+'</tbody></table></div></div>';
+    document.getElementById("groupForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/admin/groups",{method:"POST",body:JSON.stringify({title:f.get("title"),courseId:f.get("courseId"),schedule:f.get("schedule")})});await render();}catch(err){document.getElementById("groupResult").innerHTML=notice(err.message,"error");}};
+  }
+  async function curriculumView() {
+    const d=await api("/api/admin/curriculum"),c=await api("/api/admin/courses");
+    const plans=d.plans||[],sections=d.sections||[],lessons=d.lessons||[];
+    const cards=plans.map(p=>'<div class="card course-card"><div class="row"><div><h3>'+esc(p.title)+'</h3><div class="muted small">'+esc(p.courseTitle)+'</div></div><span class="badge '+(p.status==="active"?"":"gray")+'">'+esc(p.status)+'</span></div>'+sections.filter(s=>s.planId===p.id).map(s=>'<div><strong>'+esc(s.title)+'</strong>'+lessons.filter(l=>l.sectionId===s.id).map(l=>'<div class="lesson"><span>'+esc(l.title)+'</span><span class="badge '+(l.status==="published"?"":"gray")+'">'+esc(l.status)+'</span></div>').join("")+'</div>').join("")+'</div>').join("");
+    main.innerHTML=head("O‘quv reja","Kurs → o‘quv reja → bo‘lim → dars")+
+      '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr))"><div class="card"><h3>O‘quv reja yaratish</h3><form id="planForm"><div class="field"><label>Kurs</label><select name="courseId" required><option value="">Tanlang</option>'+(c.courses||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div><div class="field"><label>Reja nomi</label><input name="title" required></div><div class="field"><label>Izoh</label><textarea name="description"></textarea></div><button class="btn">Reja yaratish</button><div id="planResult"></div></form></div><div class="card"><h3>Bo‘lim yoki dars qo‘shish</h3><form id="contentForm"><div class="field"><label>Amal</label><select name="action" id="contentAction"><option value="section">Bo‘lim</option><option value="lesson">Dars</option></select></div><div class="field"><label>O‘quv reja</label><select name="planId" id="planSelect"><option value="">Tanlang</option>'+plans.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div><div class="field hidden" id="sectionPicker"><label>Bo‘lim</label><select name="sectionId" id="sectionSelect"><option value="">Avval o‘quv rejani tanlang</option></select></div><div class="field"><label>Nomi</label><input name="title" required></div><div class="field" id="descriptionField"><label>Izoh</label><textarea name="description"></textarea></div><button class="btn">Qo‘shish</button><div id="contentResult"></div></form></div></div><div class="stack" style="margin-top:14px">'+(cards||'<div class="card empty">O‘quv rejalari hali yo‘q</div>')+'</div>';
+    const planForm=document.getElementById("planForm");
+    planForm.onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/admin/curriculum",{method:"POST",body:JSON.stringify({action:"plan",courseId:f.get("courseId"),title:f.get("title"),description:f.get("description")})});await render();}catch(err){document.getElementById("planResult").innerHTML=notice(err.message,"error");}};
+    const action=document.getElementById("contentAction"),planSelect=document.getElementById("planSelect"),sectionSelect=document.getElementById("sectionSelect");
+    const refreshSections=()=>{sectionSelect.innerHTML='<option value="">Tanlang</option>'+sections.filter(x=>x.planId===planSelect.value).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");};
+    planSelect.onchange=refreshSections;action.onchange=()=>{const lesson=action.value==="lesson";document.getElementById("sectionPicker").classList.toggle("hidden",!lesson);document.getElementById("descriptionField").classList.toggle("hidden",!lesson);refreshSections();};
+    document.getElementById("contentForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const isLesson=f.get("action")==="lesson";const body=isLesson?{action:"lesson",sectionId:f.get("sectionId"),title:f.get("title"),description:f.get("description")}:{action:"section",planId:f.get("planId"),title:f.get("title")};try{await api("/api/admin/curriculum",{method:"POST",body:JSON.stringify(body)});await render();}catch(err){document.getElementById("contentResult").innerHTML=notice(err.message,"error");}};
+  }
+  async function teacherHome() {
+    const d=await api("/api/teacher/home");const rows=(d.groups||[]).map(g=>'<div class="card"><div class="row"><div><h3>'+esc(g.title)+'</h3><div class="muted small">'+esc(g.courseTitle)+'</div></div><span class="badge">'+esc(g.activeStudents)+' o‘quvchi</span></div><p class="muted">'+esc(g.schedule||"Jadval kiritilmagan")+'</p></div>').join("");
+    main.innerHTML=head("Mening guruhlarim","Sizga biriktirilgan faol guruhlar")+'<div class="stack">'+(rows||'<div class="card empty">Hozircha guruh biriktirilmagan</div>')+'</div>';
+  }
+  async function studentHome() {
+    const d=await api("/api/student/home");const courses=d.courses||[];
+    const blocks=courses.map(c=>'<div class="card course-card"><div class="row"><div><h3>'+esc(c.courseTitle)+'</h3><div class="muted small">'+esc(c.tariffTitle)+(c.groupTitle?" · "+esc(c.groupTitle):"")+'</div></div><span class="badge">Faol</span></div><div class="muted small">Amal qilish muddati: '+esc(c.endsOn||"cheklanmagan")+'</div>'+(c.lessons||[]).map(l=>'<div class="lesson"><div><strong>'+esc(l.title)+'</strong><div class="muted small">'+esc(l.description||"")+'</div></div><span class="badge '+(l.progressStatus==="completed"?"":"gray")+'">'+esc(l.progressStatus==="completed"?"Bajarilgan":l.progressStatus==="available"?"Ochiq":"Yopiq")+'</span></div>').join("")+'</div>').join("");
+    main.innerHTML=head("Mening kurslarim","Sizga biriktirilgan tarif va darslar")+'<div class="stack">'+(blocks||'<div class="card empty">Faol kurs topilmadi. Rahbaringiz bilan bog‘laning.</div>')+'</div>';
+  }
+  async function load() {
+    try {
+      const d=await api("/api/auth/me");currentUser=d.user;
+      if(!currentUser){const s=await api("/api/auth/setup-status");showAuth("",false);if(s.available)document.getElementById("setupLink").classList.remove("hidden");return;}
+      if(currentUser.mustChangePassword){showPasswordChange();return;}
+      currentView="home";shell();
+    } catch { showAuth("Tizimga ulanishda xatolik. Birozdan so‘ng qayta urinib ko‘ring."); }
+  }
+  function showPasswordChange() {
+    app.classList.add("hidden");auth.classList.remove("hidden");
+    auth.innerHTML='<div class="auth-card"><div class="brand"><span class="brand-mark">E</span><span>Error-First Math</span></div><h1>Parolni yangilang</h1><p class="muted">Hisobdan foydalanishdan oldin yangi parol belgilang.</p><form id="passwordForm"><div class="field"><label>Hozirgi parol</label><input name="currentPassword" type="password" required></div><div class="field"><label>Yangi parol (kamida 12 belgi)</label><input name="newPassword" type="password" required minlength="12"></div><button class="btn full">Parolni saqlash</button><div id="passwordResult"></div></form></div>';
+    document.getElementById("passwordForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/auth/password",{method:"POST",body:JSON.stringify({currentPassword:f.get("currentPassword"),newPassword:f.get("newPassword")})});await load();}catch(err){document.getElementById("passwordResult").innerHTML=notice(err.message,"error");}};
+  }
+  load();
+})();
+</script>
+</body>
+</html>
