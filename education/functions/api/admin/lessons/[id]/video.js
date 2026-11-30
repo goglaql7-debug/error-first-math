@@ -51,7 +51,7 @@ export async function onRequestPost({ request, env, data, params }) {
     return json({ error: "Bepul video saqlash chegarasiga yaqinlashdik. Eski videolarni olib tashlang yoki hajmini kamaytiring." }, 413);
   }
 
-  if (!await reserveMediaOperation(env, "classA")) return json({ error: "Bepul video foydalanish chegarasiga yetdi. Keyinroq qayta urinib ko‘ring." }, 429);
+  if (!await reserveMediaOperation(env, "classA", lesson.videoKey ? 2 : 1)) return json({ error: "Bepul video foydalanish chegarasiga yetdi. Keyinroq qayta urinib ko‘ring." }, 429);
 
   const key = "lessons/" + lesson.id + "/" + newId() + (file.type === "video/webm" ? ".webm" : ".mp4");
   await env.MEDIA.put(key, file.stream(), {
