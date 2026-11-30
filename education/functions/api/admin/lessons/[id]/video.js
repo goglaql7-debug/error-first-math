@@ -1,4 +1,5 @@
 import { json, newId, requireSameOrigin } from "../../../../_lib/auth.js";
+import { reserveMediaOperation } from "../../../../_lib/limits.js";
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const FREE_STORAGE_GUARD_BYTES = 9_500_000_000;
@@ -49,6 +50,8 @@ export async function onRequestPost({ request, env, data, params }) {
   if (totalAfterReplace > FREE_STORAGE_GUARD_BYTES) {
     return json({ error: "Bepul video saqlash chegarasiga yaqinlashdik. Eski videolarni olib tashlang yoki hajmini kamaytiring." }, 413);
   }
+
+  if (!await reserveMediaOperation(env, "classA")) return json({ error: "Bepul video foydalanish chegarasiga yetdi. Keyinroq qayta urinib ko‘ring." }, 429);
 
   const key = "lessons/" + lesson.id + "/" + newId() + (file.type === "video/webm" ? ".webm" : ".mp4");
   await env.MEDIA.put(key, file.stream(), {
