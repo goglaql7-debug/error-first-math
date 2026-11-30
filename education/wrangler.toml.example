@@ -1,0 +1,13 @@
+name = "error-first-math-education"
+compatibility_date = "2026-11-30"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "error-first-math-education"
+database_id = "ADD_D1_DATABASE_ID_IN_CLOUDFLARE"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "error-first-math-education-media"
