@@ -23,14 +23,35 @@ export async function onRequestGet({ env, data }) {
   for (const enrollment of enrollments.results || []) {
     const lessonRows = await env.DB.prepare(
       `SELECT l.id, l.title, l.description,
-              COALESCE(lp.status, 'locked') AS progressStatus,
+              CASE
+                WHEN lp.status = 'completed' AND lp.best_score >= l.required_score THEN 'completed'
+                WHEN lp.status = 'in_progress' THEN 'in_progress'
+                WHEN NOT EXISTS (
+                  SELECT 1
+                  FROM tariff_lessons previous_access
+                  JOIN lessons previous_lesson ON previous_lesson.id = previous_access.lesson_id
+                  JOIN plan_sections previous_section ON previous_section.id = previous_lesson.section_id
+                  LEFT JOIN lesson_progress previous_progress
+                    ON previous_progress.enrollment_id = e.id AND previous_progress.lesson_id = previous_lesson.id
+                  WHERE previous_access.tariff_id = e.tariff_id
+                    AND previous_section.plan_id = p.id
+                    AND (previous_section.position < ps.position OR
+                         (previous_section.position = ps.position AND previous_lesson.position < l.position))
+                    AND (COALESCE(previous_progress.status, 'locked') != 'completed'
+                         OR COALESCE(previous_progress.best_score, -1) < previous_lesson.required_score)
+                ) THEN 'available'
+                ELSE 'locked'
+              END AS progressStatus,
               lp.best_score AS bestScore,
-              l.required_score AS requiredScore
+              l.required_score AS requiredScore,
+              l.video_key IS NOT NULL AS hasVideo,
+              (SELECT q.id FROM quizzes q WHERE q.lesson_id = l.id AND q.status = 'published' ORDER BY q.rowid LIMIT 1) AS quizId
        FROM tariff_lessons tl
        JOIN lessons l ON l.id = tl.lesson_id
        JOIN plan_sections ps ON ps.id = l.section_id
        JOIN learning_plans p ON p.id = ps.plan_id AND p.course_id = ?
-       LEFT JOIN lesson_progress lp ON lp.enrollment_id = ? AND lp.lesson_id = l.id
+       JOIN enrollments e ON e.id = ?
+       LEFT JOIN lesson_progress lp ON lp.enrollment_id = e.id AND lp.lesson_id = l.id
        WHERE tl.tariff_id = ? AND l.status = 'published' AND p.status = 'active'
        ORDER BY ps.position, l.position`
     ).bind(enrollment.courseId, enrollment.id, enrollment.tariffId).all();
