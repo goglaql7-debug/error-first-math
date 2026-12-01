@@ -7,8 +7,8 @@ export async function onRequestGet({ env, data }) {
   if (user.must_change_password) return json({ error: "Avval parolingizni almashtiring." }, 403);
 
   const specs = [
-    ["O‘quvchilar", "accounts", "SELECT status,COUNT(*) n FROM users WHERE role='student' GROUP BY status", ["active", "paused", "blocked"]],
-    ["Kuratorlar", "teachers", "SELECT status,COUNT(*) n FROM users WHERE role='teacher' GROUP BY status", ["active", "paused", "blocked"]],
+    ["O‘quvchilar", "accounts", "SELECT status,COUNT(*) n FROM users WHERE role='student' AND is_archived = 0 GROUP BY status", ["active", "paused", "blocked"]],
+    ["Kuratorlar", "teachers", "SELECT status,COUNT(*) n FROM users WHERE role='teacher' AND is_archived = 0 GROUP BY status", ["active", "paused", "blocked"]],
     ["Faol guruhlar", "groups", "SELECT status,COUNT(*) n FROM student_groups GROUP BY status", ["active", "completed", "archived"]],
   ];
   const [series, finance, expiring, churnRisk] = await Promise.all([
@@ -29,7 +29,7 @@ export async function onRequestGet({ env, data }) {
        JOIN users u ON u.id = e.student_id
        JOIN courses c ON c.id = e.course_id
        JOIN tariffs t ON t.id = e.tariff_id
-       WHERE e.status = 'active' AND u.status = 'active'
+       WHERE e.status = 'active' AND u.status = 'active' AND u.is_archived = 0
          AND e.ends_on IS NOT NULL AND e.ends_on <= date('now', '+5 days')
        ORDER BY e.ends_on ASC LIMIT 30`
     ).all(),
@@ -40,7 +40,7 @@ export async function onRequestGet({ env, data }) {
        JOIN users u ON u.id = e.student_id
        JOIN student_groups g ON g.id = e.group_id
        WHERE a.status = 'absent' AND a.marked_at >= datetime('now', '-14 days')
-         AND e.status = 'active' AND u.status = 'active'
+         AND e.status = 'active' AND u.status = 'active' AND u.is_archived = 0
        GROUP BY u.id, g.id HAVING COUNT(*) >= 2
        ORDER BY absentCount DESC LIMIT 20`
     ).all(),
