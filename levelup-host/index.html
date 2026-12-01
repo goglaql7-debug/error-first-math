@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Levelup Mathh — O‘quv bo‘limi</title>
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{--ink:#14233b;--muted:#687791;--line:#e4eaf2;--paper:#fff;--bg:#f5f7fb;--blue:#2864ed;--blue-soft:#eef4ff;--green:#12865b;--red:#c33b4a;--shadow:0 14px 40px #1d33510c}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .hidden{display:none!important}.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+    .auth-card{width:min(440px,100%);background:var(--paper);padding:30px;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--blue);color:#fff;font-weight:900}
+    h1{font-size:25px;line-height:1.2;margin:24px 0 6px}h2{font-size:21px;margin:0 0 5px}h3{font-size:16px;margin:0}
+    .muted{color:var(--muted)}.small{font-size:13px}.field{display:grid;gap:6px;margin:14px 0}.field label{font-size:13px;font-weight:650}
+    input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864ed18}
+    .btn{border:0;border-radius:10px;background:var(--blue);color:white;padding:11px 16px;font-weight:700}.btn.secondary{background:var(--blue-soft);color:var(--blue)}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn.danger{background:#fff0f1;color:var(--red)}
+    .btn:disabled{opacity:.5;cursor:not-allowed}.full{width:100%}.notice{padding:11px 12px;border-radius:10px;background:var(--blue-soft);color:#244d9f;font-size:13px;margin:12px 0}.error{background:#fff0f1;color:#a52f3d}.success{background:#eaf8f1;color:#08754c}
+    .app{min-height:100vh}.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+    .top-actions{display:flex;align-items:center;gap:12px}.profile{font-size:13px;text-align:right}.profile strong{display:block}.role-label{color:var(--muted)}
+    .layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 64px)}
+    aside{background:#fff;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:6px}
+    .nav-btn{display:flex;align-items:center;gap:11px;padding:11px 13px;border:0;background:transparent;color:var(--muted);border-radius:10px;text-align:left;font-weight:600}
+    .nav-btn:hover,.nav-btn.active{background:var(--blue-soft);color:var(--blue)}.nav-icon{width:20px;text-align:center}
+    main{padding:28px;min-width:0;max-width:1440px;width:100%;margin:0 auto}.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.page-head p{margin:3px 0;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0}
+    .metric{font-size:27px;font-weight:800;line-height:1.2;margin-top:8px}.metric-label{font-size:13px;color:var(--muted)}
+    .stack{display:grid;gap:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.row + .row{margin-top:12px}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}table{width:100%;border-collapse:collapse;min-width:580px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:650;background:#fafbfd}tr:last-child td{border-bottom:0}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:10px}
+    .badge{display:inline-flex;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;background:#eaf8f1;color:var(--green)}.badge.gray{background:#f0f2f6;color:#66748b}.badge.gold{background:#fff5df;color:#9b6700}
+    .course-card{display:grid;gap:12px}.lesson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+    .mobile-menu{display:none}.empty{padding:24px;text-align:center;color:var(--muted)}
+    @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:720px){.topbar{padding:0 14px}.layout{display:block}aside{display:none;position:fixed;z-index:8;inset:64px 0 0 0;width:min(300px,86vw);box-shadow:0 20px 40px #14233b26}.aside-open aside{display:flex}.mobile-menu{display:inline-flex}main{padding:20px 14px}.profile{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:14px}.metric{font-size:23px}.page-head{align-items:flex-start}.form-grid{grid-template-columns:1fr}.auth-card{padding:24px}.topbar .brand{font-size:15px}}
+    @media(max-width:390px){.grid{grid-template-columns:1fr}.top-actions{gap:6px}}
+  .nav-heading{padding:14px 13px 4px;color:#8a97ad;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em}aside{overflow:auto}.video-list{margin-top:1rem}.video-list li{padding:8px 0} @media(max-width:720px){.mobile-menu::after{content:"Menyu";margin-left:5px}} 
+    [hidden]{display:none!important}.app{background:white}.card,.table-wrap,.btn,.nav-btn,input,select,textarea{border-radius:6px;box-shadow:none}.nav-btn.active{background:#2563eb;color:#fff}.nav-btn{font-size:13px;padding:8px 10px}.layout{grid-template-columns:210px minmax(0,1fr)}aside{gap:2px}.dashboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{text-align:left;cursor:pointer;color:#111827}.stat small{color:#667892}.statbody,.legend div,.ring,.ring b{display:flex;align-items:center}.statbody{gap:14px;margin:18px 0}.ring,.ring b{justify-content:center;border-radius:50%;aspect-ratio:1}.ring{width:80px;flex:none}.ring b{width:68%;background:#fff;flex-direction:column}.ring small{font-size:8px}.legend{flex:1}.legend div{gap:5px;font-size:12px;color:#52647e}.legend i{width:7px;height:7px;border-radius:50%}.legend b{margin-left:auto}.editor{margin:12px 0}.editor>summary,.plan-label{cursor:pointer;padding:12px;font-weight:600}.editor>summary{color:#245ed1}.plan-label .badge{float:right}.finder,.tabs,.table-wrap,.drop{margin:10px 0}.tabs{display:flex;background:#f1f4f9;padding:4px;border-radius:6px;flex-wrap:wrap}.tabs button{flex:1;border:0;background:transparent;padding:8px}.tabs .selected{background:white;color:#17479c}.drop{display:grid;gap:12px;padding:22px;border:1px dashed #7da2f3;background:#f6f9ff;border-radius:6px}.drop small{color:#546881}.card+.card{margin-top:12px}.dashboard>.card{margin:0}@media(min-width:721px){#sidebar{position:sticky;top:64px;height:calc(100vh - 64px)}main{padding:22px}}@media(max-width:1000px){.dashboard{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}@media(max-width:720px){.dashboard{grid-template-columns:1fr}.topbar .brand .muted{display:none}}
+    @media(min-width:721px){.topbar{position:fixed;left:0;top:0;width:210px;height:56px;padding:0 15px;border-right:1px solid var(--line)}.topbar .brand .muted{display:none}.topbar .brand{font-size:16px}.top-actions{position:fixed;bottom:0;left:0;width:210px;height:96px;background:white;border-top:1px solid var(--line);border-right:1px solid var(--line);padding:9px 14px;display:grid;gap:2px}.top-actions .profile{text-align:left}.top-actions #logout{width:max-content;border:none;padding:3px 0}.quick-video{position:fixed;right:24px;top:15px}.page-head{padding-right:140px;min-height:54px}#sidebar{position:sticky;top:0;height:100vh;padding-top:65px;padding-bottom:108px}.layout{min-height:100vh}.statbody{flex-wrap:wrap}.legend{min-width:100px}}
+    @media print{body *{visibility:hidden}.printing,.printing *{visibility:visible}.printing{position:fixed;inset:15%;border:4px double #2463ef;padding:40px;display:flex;flex-direction:column;text-align:center;justify-content:center}.printing:before{content:"Levelup Mathh · SERTIFIKAT";font-weight:800;font-size:32px}.printing:after{content:attr(data-period)}.printing button{display:none}}
+
+    /* ===== Interfeys yangilanishi (v2): yumshoq kartalar, aniq ierarxiya, qulay mobil ko'rinish ===== */
+    :root{--radius:14px;--ring:0 0 0 3px #2864ed26}
+    html{-webkit-text-size-adjust:100%}
+    body{font-size:15px;-webkit-font-smoothing:antialiased;letter-spacing:.005em}
+    .app{background:var(--bg)}
+    h2{font-size:23px;letter-spacing:-.01em}
+    .card,.table-wrap{border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line)}
+    .card{padding:20px}
+    .btn,input,select,textarea{border-radius:10px}
+    .btn{transition:background .15s,transform .05s,box-shadow .15s;min-height:40px}
+    .btn:hover:not(:disabled){filter:brightness(1.06);box-shadow:0 6px 16px #2864ed33}.btn:active:not(:disabled){transform:translateY(1px)}
+    .btn.ghost:hover:not(:disabled),.btn.secondary:hover:not(:disabled){box-shadow:none;background:#e3ecff}
+    :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    input:focus,select:focus,textarea:focus{box-shadow:var(--ring)}
+    aside{background:#fbfcfe}
+    .nav-btn{border-radius:10px;padding:10px 12px;font-size:14px;transition:background .15s,color .15s}
+    .nav-btn.active{background:var(--blue);color:#fff;box-shadow:0 6px 14px #2864ed38}
+        th{text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+    tbody tr:hover td{background:#f7faff}
+    .badge{padding:4px 10px}
+    .stat{transition:transform .15s,box-shadow .15s;border-radius:var(--radius)}.stat:hover{transform:translateY(-2px);box-shadow:0 18px 40px #1d335118}
+    .lesson{padding:14px 0}.lesson video,.card video{max-width:100%;border-radius:12px}
+    .notice{border-radius:12px;line-height:1.45}
+    .tabs{border-radius:12px;background:#eef2f9}.tabs button{border-radius:9px;font-weight:600;color:var(--muted)}.tabs .selected{color:var(--blue);box-shadow:0 2px 8px #1d33511a}
+    .drop{border-radius:var(--radius)}.editor>summary{border-radius:10px;background:var(--blue-soft);list-style:none}.editor>summary::-webkit-details-marker{display:none}
+    [role=status]{display:block;margin-top:8px;font-weight:600;color:var(--blue);min-height:1.4em}
+    .empty{border-radius:var(--radius);background:#fff}
+    .auth-card{border-radius:20px;box-shadow:0 24px 60px #1d33511f}
+    @media(max-width:720px){
+      main{padding:16px 12px calc(28px + env(safe-area-inset-bottom))}
+      h2{font-size:20px}
+      .page-head{padding-right:0!important;min-height:0}
+      .topbar{gap:8px}.topbar .brand{font-size:14px;min-width:0}.topbar .btn{padding:8px 12px;min-height:40px}
+      .btn{min-height:44px}.nav-btn{padding:13px 12px;font-size:15px}
+      input,select,textarea{font-size:16px}
+      .card{padding:15px}
+      .table-wrap table{min-width:520px}
+      .lesson{flex-wrap:wrap}
+      .topbar{height:56px}
+      aside{inset:56px 0 0 0!important;height:auto!important;padding-top:12px!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+      .top-actions{position:static!important;width:auto!important;height:auto!important;border:0!important;padding:0!important;display:flex!important}
+    }
+    .grid>.card,.grid>.card+.card{margin:0}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+    </style>
+</head>
+<body>
+  <section id="auth" class="auth-wrap"></section>
+  <section id="app" class="app hidden">
+    <header class="topbar">
+      <div class="row" style="justify-content:flex-start">
+        <button id="menuToggle" class="btn ghost mobile-menu" aria-label="Menyuni ochish">☰</button>
+        <div class="brand"><span class="brand-mark">L</span><span>Levelup Mathh <span class="muted">· O‘quv bo‘limi</span></span></div>
+      </div>
+      <div class="top-actions"><div id="profile" class="profile"></div><button id="logout" class="btn ghost">Chiqish</button></div>
+    </header>
+    <div class="layout" id="layout">
+      <aside id="sidebar"></aside>
+      <main id="main"></main>
+    </div>
+  </section>
+
+<script>
+(() => {
+  const auth = document.getElementById("auth");
+  const app = document.getElementById("app");
+  const main = document.getElementById("main");
+  const sidebar = document.getElementById("sidebar");
+  const layout = document.getElementById("layout");
+  let currentUser = null;
+  let currentView = "home";
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  const roleNames = {leader:"Rahbar", teacher:"O‘qituvchi", student:"O‘quvchi"};
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  async function api(path, options={}) {
+    const response = await fetch(path, {
+      credentials:"same-origin",
+      ...options,
+      headers:{"content-type":"application/json",...(options.headers||{})}
+    });
+    const data = await response.json().catch(()=>({error:"Serverdan javob olinmadi."}));
+    if (!response.ok) throw new Error(data.error || "So‘rov bajarilmadi.");
+    return data;
+  }
+  function notice(text, kind="notice") { return '<div class="notice '+kind+'">'+esc(text)+'</div>'; }
+  function showAuth(message="", setup=false) {
+    app.classList.add("hidden"); auth.classList.remove("hidden");
+    auth.innerHTML = '<div class="auth-card"><div class="brand"><span class="brand-mark">L</span><span>Levelup Mathh</span></div><h1>'+(setup?"Rahbar hisobini sozlash":"Tizimga kirish")+'</h1><p class="muted">O‘quv bo‘limining xavfsiz boshqaruv paneli</p>'+
+      (message?notice(message,"error"):"")+
+      (setup?'<form id="setupForm"><div class="field"><label>Bir martalik sozlash kodi</label><input name="secret" required autocomplete="off"></div><div class="field"><label>Ism-familiya</label><input name="fullName" required minlength="2"></div><div class="field"><label>Rahbar logini</label><input name="login" required minlength="4" autocomplete="username"></div><div class="field"><label>Kuchli parol (kamida 12 belgi)</label><input name="password" type="password" required minlength="12" autocomplete="new-password"></div><button class="btn full">Rahbar hisobini yaratish</button></form><p class="small muted">Sozlash kodi faqat birinchi rahbar hisobini yaratish uchun ishlaydi.</p>':
+      '<form id="loginForm"><div class="field"><label>Login</label><input name="login" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div><div class="field"><label>Parol</label><input name="password" type="password" required autocomplete="current-password"></div><button class="btn full">Kirish</button></form><button id="setupLink" class="btn ghost full hidden">Birinchi rahbarni sozlash</button>')+
+      '<p class="small muted">Hisobni rahbar beradi. Parolingizni boshqalarga yubormang.</p></div>';
+    const loginForm=document.getElementById("loginForm");
+    if(loginForm) loginForm.onsubmit=async e=>{e.preventDefault();const f=new FormData(loginForm);try{await api("/api/auth/login",{method:"POST",body:JSON.stringify({login:f.get("login"),password:f.get("password")})});await load();}catch(err){showAuth(err.message);}};
+    const setupLink=document.getElementById("setupLink");
+    if(setupLink){api("/api/auth/setup-status").then(x=>setupLink.classList.toggle("hidden",!x.available)).catch(()=>{});setupLink.onclick=()=>showAuth("",true);}
+    const setupForm=document.getElementById("setupForm");
+    if(setupForm) setupForm.onsubmit=async e=>{e.preventDefault();const f=new FormData(setupForm);try{await api("/api/bootstrap",{method:"POST",headers:{"x-bootstrap-secret":String(f.get("secret"))},body:JSON.stringify({login:f.get("login"),fullName:f.get("fullName"),password:f.get("password")})});await load();}catch(err){showAuth(err.message,true);}};
+  }
+  const eduLabels={home:"Bosh sahifa",curriculum:"O‘quv reja",courses:"Kurslar va tariflar",teachers:"O‘qituvchilar",master:"Mahorat darslari",groups:"Guruhlar",accounts:"O‘quvchilar",calls:"Kelmaganlar bilan aloqa",quality:"O‘qituvchi sifat nazorati",awards:"Sertifikatlar",move:"Darsni ko‘chirish",finish:"Daraja yakuni",rankTeachers:"O‘qituvchi reytingi",rankStudents:"O‘quvchi reytingi",placement:"Daraja aniqlash testi",survey:"So‘rovnoma (NPS va CSAT)",nigoh:"NIGOH",videos:"Video darslar",tests:"Testlar",salary:"Maosh",assignments:"Vazifalar",practice:"Xatolar ustida ishlash",terms:"To‘lov tartiblari"};
+  const eduIcons={home:"▦",curriculum:"▤",courses:"▥",videos:"▷",tests:"☑",placement:"✎",groups:"♧",master:"✦",move:"◷",calls:"✆",finish:"⚑",accounts:"☺",teachers:"☻",quality:"✔",nigoh:"◎",rankTeachers:"▲",rankStudents:"▲",awards:"☆",survey:"✉",salary:"¤",assignments:"☰",practice:"↻",terms:"¤"};
+  const navGroups={
+    leader:[["Asosiy","home"],["O‘quv jarayoni","curriculum courses videos tests placement"],["Guruhlar va darslar","groups master move calls finish"],["Odamlar","accounts teachers"],["Sifat va hisobotlar","quality nigoh rankTeachers rankStudents awards survey salary"]],
+    teacher:[["Asosiy","home"],["O‘quv jarayoni","videos tests master finish"],["Natijalar","salary rankTeachers awards"]],
+    student:[["Asosiy","home"],["O‘qish","assignments practice master placement"],["Natijalar","rankStudents survey awards"]]
+  };
+  const homeLabel={leader:"Bosh sahifa",teacher:"Mening guruhlarim",student:"Mening kurslarim"};
+  const navs={};
+  for(const [role,groups] of Object.entries(navGroups)){
+    navs[role]=groups.flatMap(([heading,ids])=>ids.split(" ").map((id,i)=>[id,eduIcons[id]||"◇",id==="home"?homeLabel[role]:eduLabels[id],i===0?heading:""]));
+  }
+  function go(id){currentView=id;layout.classList.remove("aside-open");render()}
+  function groupForms(nodes,label){
+    const details=document.createElement("details");details.className="editor";
+    const summary=document.createElement("summary");summary.textContent=label;details.append(summary);
+    nodes[0].before(details);nodes.forEach(node=>details.append(node));
+  }
+  function searchRows(nodes,placeholder){
+    const input=document.createElement("input");input.type="search";input.placeholder=placeholder;input.className="finder";input.setAttribute("aria-label",placeholder);
+    main.querySelector(".page-head").after(input);
+    input.oninput=()=>nodes.forEach(node=>node.hidden=!node.textContent.toLowerCase().includes(input.value.toLowerCase().trim()));
+  }
+  async function educationView(k,month){
+    const path="/api/education/"+k;
+    const d=await api(path+(month?"?month="+encodeURIComponent(month):""));
+    if(currentView!==k)return;
+    main.innerHTML=head(eduLabels[k]);const post=b=>api(path,{method:"POST",body:JSON.stringify(b)});
+    if(k==="placement"){
+      const leader=currentUser.role==="leader";
+      main.insertAdjacentHTML("beforeend",'<div class="card"><form id="entry">'+(leader?'<label class="field">Savol<input name="prompt" required maxlength="1000"></label><label class="field">To‘g‘ri javob<input name="answer" required maxlength="200"></label>':d.questions.map((q,i)=>'<label class="field">'+(i+1)+'. '+esc(q.prompt)+'<input required name="'+esc(q.id)+'"></label>').join(""))+(leader||d.questions.length?'<button class="btn">'+(leader?'Savol qo‘shish':'Natijani olish')+'</button>':'Hozircha savol kiritilmagan.')+'</form></div>');
+      if(leader)main.insertAdjacentHTML("beforeend",'<section class="card"><h3>Savollar</h3>'+d.questions.map(q=>'<p>'+esc(q.prompt)+'</p>').join("")+'</section>');
+      main.insertAdjacentHTML("beforeend",'<section class="card"><h3>Test natijalari</h3>'+d.results.map(r=>'<p>'+esc(r.title||"Siz")+' · '+r.correct+' / '+r.total+' · '+esc(r.created_at)+'</p>').join("")+'</section>');
+      document.querySelector("#entry").onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));try{await post(leader?b:{answers:b});await render()}catch(err){alert(err.message)}};return;
+    }
+    if(d.students){
+      main.insertAdjacentHTML("beforeend",'<label class="field">Hisobot oyi<input type="month" value="'+esc(d.month)+'"></label>');
+      main.querySelector("input").onchange=e=>educationView(k,e.target.value);
+      for(const [key,label] of [["students","O‘quvchilar"],["teachers","O‘qituvchilar"]]){
+        if(k==="rankStudents"&&key==="teachers"||k==="rankTeachers"&&key==="students")continue;
+        const awards=k==="awards",rows=awards?d[key].slice(0,3):d[key];
+        main.insertAdjacentHTML("beforeend",'<section class="card"><h3>'+label+'</h3><p class="muted">'+(key==="students"?"Har testdagi eng yaxshi natijaning oylik o‘rtachasi (%)":"Dars sifati bo‘yicha oylik o‘rtacha baho (5 ball)")+'</p>'+rows.map((r,i)=>'<article class="lesson"><div><strong>'+(i+1)+'-o‘rin · '+esc(r.title)+'</strong><div>'+esc(r.score)+' ball</div></div>'+(awards?'<button class="btn secondary" data-print>Sertifikatni chiqarish</button>':'')+'</article>').join("")+(rows.length?'':'Bu oy uchun natija yo‘q.')+'</section>');
+      }
+      main.querySelectorAll("[data-print]").forEach(b=>b.onclick=()=>{const a=b.closest("article");a.classList.add("printing");a.dataset.period=d.month;window.print();a.classList.remove("printing")});return;
+    }
+    const c=d.config,select=(name,items)=>'<select name="'+name+'" required><option value="">Tanlang</option>'+items.map(([v,l])=>'<option value="'+esc(v)+'">'+esc(l)+'</option>').join("")+'</select>';
+    const fields=(c.source?'<label class="field">'+esc(c.target)+select("target",d.targets.map(t=>[t.id,t.title]))+'</label>':'')+'<label class="field">'+esc(c.field)+(c.options?select("value",c.options.map(o=>[o,o])):'<input required name="value" type="'+(c.date?'datetime-local':'number')+'" '+(c.date?'':'min="'+c.min+'" max="'+c.max+'"')+'>')+'</label>'+(k==="survey"?'<label class="field">Xizmatdan qoniqish (CSAT)'+select("note",[1,2,3,4,5].map(n=>[n,n]))+'</label>':'<label class="field">'+(k==="master"?'Dars mavzusi':'Izoh')+'<input name="note" maxlength="2000" '+(k==="master"?'required':'')+'></label>');
+    if(d.canWrite)main.insertAdjacentHTML("beforeend",'<section class="card"><form id="entry">'+fields+'<button class="btn">Saqlash</button></form></section>');
+    main.insertAdjacentHTML("beforeend",'<div class="table-wrap"><table><thead><tr><th>'+esc(c.target||"Ishtirokchi")+'</th><th>'+esc(c.field)+'</th><th>'+(k==="survey"?"CSAT":"Izoh")+'</th><th>Sana</th></tr></thead><tbody>'+d.rows.map(r=>'<tr><td>'+esc(r.targetName)+'</td><td>'+esc(r.value)+'</td><td>'+esc(r.note)+'</td><td>'+esc(r.created_at)+'</td></tr>').join("")+(d.rows.length?'':'<tr><td colspan="4">Hali yozuv yo‘q.</td></tr>')+'</tbody></table></div>');
+    const form=main.querySelector("#entry");if(form)form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector("button");btn.disabled=true;try{await post(Object.fromEntries(new FormData(form)));await render()}catch(err){alert(err.message);btn.disabled=false}};
+  }
+  function shell() {
+    auth.classList.add("hidden");app.classList.remove("hidden");
+    document.getElementById("profile").innerHTML="<strong>"+esc(currentUser.fullName)+"</strong><span class='role-label'>"+esc(roleNames[currentUser.role])+"</span>";
+    sidebar.innerHTML=(navs[currentUser.role]||[]).map(([id,icon,label,heading])=>(heading?'<small class="nav-heading">'+esc(heading)+'</small>':"")+'<button class="nav-btn '+(currentView===id?"active":"")+'" data-view="'+id+'"><span class="nav-icon">'+icon+'</span>'+label+'</button>').join("");
+    document.getElementById("impBanner")?.remove();
+    if(currentUser.impersonating){app.insertAdjacentHTML("afterbegin",'<div id="impBanner" style="position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:#fff4d6;color:#5c4300;font-size:14px;border-bottom:1px solid #e9d28a"><span>👁 Siz <strong>'+esc(currentUser.fullName)+'</strong> profilini ko‘ryapsiz (faqat ko‘rish rejimi, hech narsa o‘zgarmaydi).</span><button id="stopImp" class="btn secondary">Rahbar profiliga qaytish</button></div>');document.getElementById("stopImp").onclick=async()=>{try{await api("/api/auth/stop-impersonation",{method:"POST",body:"{}"});}catch(err){alert(err.message);}await load();};}
+    document.querySelector(".quick-video")?.remove();
+    sidebar.querySelectorAll("[data-view]").forEach(button=>button.onclick=()=>{currentView=button.dataset.view;layout.classList.remove("aside-open");render();});
+    document.getElementById("menuToggle").onclick=()=>layout.classList.toggle("aside-open");
+    document.getElementById("logout").onclick=async()=>{try{await api("/api/auth/logout",{method:"POST",body:"{}"});}finally{currentUser=null;showAuth();}};
+    render();
+  }
+  function head(title, subtitle="") { return '<div class="page-head"><div><h2>'+esc(title)+'</h2><p>'+esc(subtitle)+'</p></div></div>'; }
+  function cardMetric(label,value) { return '<div class="card"><div class="metric-label">'+esc(label)+'</div><div class="metric">'+esc(value)+'</div></div>'; }
+  async function render() {
+    sidebar.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
+    main.innerHTML='<div class="empty">Yuklanmoqda…</div>';
+    try {
+      if(currentView==="videos") return await videoView();
+      if(currentUser.role==="leader" && currentView==="home") return await leaderHome();
+      if(currentUser.role==="leader" && ["accounts","teachers"].includes(currentView)) return await accountsView();
+      if(currentUser.role==="leader" && currentView==="courses") return await coursesView();
+      if(currentUser.role==="leader" && currentView==="curriculum") return await curriculumView();
+      if(currentUser.role==="leader" && currentView==="groups") return await groupsView();
+      if(["leader","teacher"].includes(currentUser.role) && currentView==="tests") return await quizzesView();
+      if(currentUser.role==="teacher" && currentView==="home") return await teacherHome();
+      if(currentUser.role==="teacher" && currentView==="groups") return await teacherHome();
+      if(currentUser.role==="student" && (currentView==="home" || currentView==="courses")) return await studentHome();
+      if(currentUser.role==="student" && currentView==="assignments") return await studentAssignmentsView();
+      if(currentUser.role==="student" && currentView==="practice") return await practiceView();
+      return await educationView(currentView);
+    } catch(err) { main.innerHTML=head("Ma’lumot yuklanmadi","")+notice(err.message,"error"); }
+  }
+  const VIDEO_MAX_MB=150,VIDEO_PART=4*1048576;
+  async function uploadVideo(lessonId,file,onProgress){
+    if(!["video/mp4","video/webm"].includes(file.type))throw new Error("Hozircha MP4 yoki WebM video qabul qilinadi.");
+    if(file.size>VIDEO_MAX_MB*1048576)throw new Error("Fayl "+VIDEO_MAX_MB+" MB dan katta. Videoni siqib, qayta urinib ko‘ring.");
+    const base="/api/admin/lessons/"+encodeURIComponent(lessonId)+"/video",version=crypto.randomUUID(),total=Math.ceil(file.size/VIDEO_PART),q="&version="+version+"&size="+file.size;
+    for(let i=0;i<total;i++){
+      const blob=file.slice(i*VIDEO_PART,(i+1)*VIDEO_PART);let done=false,lastError;
+      for(let attempt=0;attempt<3&&!done;attempt++){
+        try{
+          const r=await fetch(base+"?action=part&index="+i+q,{method:"POST",credentials:"same-origin",headers:{"content-type":file.type},body:blob});
+          if(!r.ok){const m=(await r.json().catch(()=>({}))).error;if(r.status<500&&r.status!==429)throw Object.assign(new Error(m||"Video yuklanmadi."),{fatal:true});throw new Error(m||"Server band.")}
+          done=true;
+        }catch(e){if(e.fatal)throw e;lastError=e;await new Promise(res=>setTimeout(res,800*(attempt+1)))}
+      }
+      if(!done)throw new Error((lastError&&lastError.message)||"Aloqa uzildi. Qayta urinib ko‘ring.");
+      if(onProgress)onProgress(Math.round(100*(i+1)/total));
+    }
+    const f=await fetch(base+"?action=finish"+q,{method:"POST",credentials:"same-origin"});
+    if(!f.ok)throw new Error((await f.json().catch(()=>({}))).error||"Video yakunlanmadi.");
+  }
+  async function videoView() {
+    const {lessons}=await api("/api/teacher/lessons");
+    const available=lessons.filter(item=>item.videoBytes);
+    main.innerHTML=head("Video darslar","")+'<section class="card"><h3>Darsga video yuklash</h3>'+
+      '<form id="videoForm"><label class="field">Dars<select name="lesson" required>'+lessons.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.courseTitle+' · '+l.title)+'</option>').join("")+(currentUser.role==="leader"?'<option value="new">＋ Yangi dars yaratish</option>':'')+'</select></label><div id="draftFields" hidden><label class="field">Kurs nomi<input name="course" minlength="2" maxlength="160" list="courseNames"></label><datalist id="courseNames">'+[...new Set(lessons.map(l=>l.courseTitle))].map(x=>'<option value="'+esc(x)+'"></option>').join("")+'</datalist><label class="field">Dars nomi<input name="title" minlength="2" maxlength="160"></label></div><label class="drop">Video faylni tanlang<input required type="file" name="video" accept="video/mp4,video/webm"><small>MP4 yoki WebM · 150 MB gacha</small></label><button class="btn">Video yuklash</button><p role="status"></p></form>'+(!lessons.length&&currentUser.role==="teacher"?'<p>Avval rahbar guruhingiz kursiga dars qo‘shishi kerak.</p>':'')+
+      '</section><section class="card video-list"><h3>Yuklangan videolar ('+available.length+')</h3>'+
+      (available.length?'<ul>'+available.map(l=>'<li>'+esc(l.courseTitle+' · '+l.title)+' · '+(l.videoBytes/1048576).toFixed(1)+' MiB<video controls playsinline preload="none" style="display:block;width:min(100%,520px);margin-top:8px" src="/api/student/media/'+encodeURIComponent(l.id)+'"></video></li>').join("")+'</ul>':'<p>Hali video yuklanmagan.</p>')+'</section>';
+    const link=document.getElementById("toPlan");
+    if(link)link.onclick=()=>{currentView="curriculum";render()};
+    const form=document.getElementById("videoForm");
+    const selector=form.elements.lesson,fields=document.querySelector("#draftFields");
+    selector.onchange=()=>{fields.hidden=selector.value!=="new";fields.querySelectorAll("input").forEach(n=>n.required=!fields.hidden)};
+    selector.onchange();if(!selector.options.length)form.querySelector("button").disabled=true;
+
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      const file=form.elements.video.files[0],status=form.querySelector("[role=status]"),button=form.querySelector("button");
+      if(file.size>VIDEO_MAX_MB*1048576){status.textContent="Fayl "+VIDEO_MAX_MB+" MB dan katta. Kichikroq video tanlang.";return}
+      let lesson=selector.value;
+      if(available.some(l=>l.id===lesson)&&!confirm("Shu darsdagi videoni almashtirasizmi?"))return;
+            button.disabled=true;status.textContent="Yuklanmoqda…";
+      try{
+        if(lesson==="new"){const draft=await api("/api/admin/video-draft",{method:"POST",body:JSON.stringify({course:form.elements.course.value,title:form.elements.title.value})});lesson=draft.id;selector.add(new Option(form.elements.title.value,lesson));selector.value=lesson;selector.onchange()}
+        await uploadVideo(lesson,file,p=>{status.textContent="Yuklanmoqda… "+p+"%"});
+        if(currentView==="videos"){await videoView();main.querySelector("[role=status]").textContent="Video darsga yuklandi."}
+      }catch(error){status.textContent=error.message||"Video yuklanmadi."}finally{button.disabled=false}
+    };
+  }
+  async function leaderHome() {
+    const d=await api("/api/leader/dashboard"),names={active:"Faol",paused:"To‘xtatilgan",blocked:"Bloklangan",completed:"Tugatgan",archived:"Arxivda"};
+    const cards=d.series.map(({label,rows,view})=>{
+      const total=rows.reduce((n,r)=>n+r.n,0),active=rows.find(r=>r.status==="active")?.n||0,percent=total?Math.round(100*active/total):0;
+      const colors=["#2463ef","#f09c21","#91a2bb"];let end=0;
+      const gradient=rows.filter(r=>r.n).map((r,i)=>{const start=end;end+=100*r.n/total;return colors[i]+" "+start+"% "+end+"%"}).join(",");
+      return '<button class="card stat" data-to="'+view+'"><strong>'+esc(label)+'</strong><div class="metric">'+active+'</div><small>Jami: '+total+'</small><div class="statbody"><div class="ring" style="background:'+(gradient?'conic-gradient('+gradient+')':'#edf1f7')+'"><b>'+percent+'%<small>FAOL</small></b></div><div class="legend">'+rows.map((r,i)=>'<div><i style="background:'+colors[i]+'"></i>'+esc(names[r.status])+'<b>'+r.n+'</b></div>').join("")+'</div></div></button>';
+    });
+    const finance=d.finance||{};
+    const expiring=(d.expiringEnrollments||[]).map(x=>'<li>'+esc(x.fullName)+' · '+esc(x.courseTitle)+' · '+esc(x.endsOn)+'</li>').join("");
+    const churn=(d.churnRisk||[]).map(x=>'<li>'+esc(x.fullName)+' · '+esc(x.groupTitle||"Guruhsiz")+' · '+esc(x.absentCount)+' marta kelmagan</li>').join("");
+    main.innerHTML=head("Bosh sahifa","Levelup Mathh ERP · Onlayn ta’lim markazi boshqaruv paneli")+
+      '<div class="dashboard">'+cards.join("")+'</div>'+ 
+      '<div class="card" style="margin-top:14px"><h3>To‘lovlar</h3><p>Shu oy tushumi: <strong>'+Number(finance.monthlyRevenue||0).toLocaleString("uz-UZ")+' so‘m</strong> · '+esc(finance.paymentCount||0)+' ta to‘lov</p></div>'+ 
+      '<div class="card" style="margin-top:14px"><h3>Yaqin 5 kunda muddati tugaydigan obunalar</h3><ul>'+(expiring||'<li class="empty">Yaqin obuna tugashlari yo‘q</li>')+'</ul></div>'+ 
+      '<div class="card" style="margin-top:14px"><h3>Davomat bo‘yicha e’tibor kerak</h3><ul>'+(churn||'<li class="empty">So‘nggi 14 kunda takroriy qoldirish aniqlanmadi</li>')+'</ul></div>';
+    main.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>go(b.dataset.to));
+  }
+  async function accountsView() {
+    const [u,c,t,g]=await Promise.all([api("/api/admin/users?role="+(currentView==="teachers"?"teacher":"student")),api("/api/admin/courses"),api("/api/admin/tariffs"),api("/api/admin/groups")]);
+    const courses=c.courses||[],tariffs=t.tariffs||[],groups=g.groups||[];
+    const rows=(u.users||[]).map(x=>'<tr><td>'+esc(x.fullName)+'</td><td>'+esc(x.login)+'</td><td>'+esc(roleNames[x.role])+'</td><td>'+esc(x.courseTitle||"—")+'</td><td>'+esc(x.tariffTitle||"—")+'</td><td><span class="badge '+(x.status==="active"?"":"gray")+'">'+esc(x.status)+'</span></td><td><button class="btn secondary" data-reset-user="'+esc(x.id)+'">Parol berish</button> '+(x.status==="active"?'<button class="btn ghost" data-impersonate="'+esc(x.id)+'">Profilga kirish</button> ':'')+'<button class="btn ghost" data-user-status="'+esc(x.id)+'" data-next-status="'+(x.status==="active"?"paused":"active")+'">'+(x.status==="active"?"To‘xtatish":"Faollashtirish")+'</button></td></tr>').join("");
+    main.innerHTML=head(eduLabels[currentView],"Hisoblar va kirish huquqlari")+
+      '<div class="card"><h3>Yangi hisob yaratish</h3><form id="accountForm"><div class="form-grid"><div class="field"><label>Ism-familiya</label><input name="fullName" required minlength="2"></div><div class="field"><label>Login</label><input name="login" required minlength="4" pattern="[A-Za-z0-9._-]{4,40}"></div><div class="field"><label>Rol</label><select name="role" id="newRole"><option value="student">O‘quvchi</option><option value="teacher">O‘qituvchi</option></select></div><div class="field student-only"><label>Kurs</label><select name="courseId" id="courseSelect" required><option value="">Kursni tanlang</option>'+courses.filter(x=>x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div><div class="field student-only"><label>Tarif</label><select name="tariffId" id="tariffSelect" required><option value="">Avval kursni tanlang</option></select></div><div class="field student-only"><label>Guruh (ixtiyoriy)</label><select name="groupId"><option value="">Guruhsiz</option>'+groups.filter(x=>x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div></div><div id="accountResult"></div><div class="form-actions"><button class="btn">Hisob ochish</button></div></form></div>'+
+      '<div class="card" style="margin-top:14px"><div class="row"><h3>Hisoblar ro‘yxati</h3><span class="muted small">'+(u.users||[]).length+' ta</span></div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Ism</th><th>Login</th><th>Rol</th><th>Kurs</th><th>Tarif</th><th>Holat</th><th>Amallar</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="empty">Hozircha hisob yo‘q</td></tr>')+'</tbody></table></div></div>';
+    const roleSelect=document.getElementById("newRole"),courseSelect=document.getElementById("courseSelect"),tariffSelect=document.getElementById("tariffSelect");
+    groupForms([main.querySelector("#accountForm").closest(".card")],"+ Hisob yaratish");searchRows(main.querySelectorAll("tbody tr"),"Ism yoki login bo‘yicha qidirish…");
+    const syncStudentFields=()=>{const enabled=roleSelect.value==="student";document.querySelectorAll(".student-only").forEach(x=>{x.classList.toggle("hidden",!enabled);x.querySelectorAll("select").forEach(s=>s.disabled=!enabled);});courseSelect.required=enabled;tariffSelect.required=enabled;};roleSelect.value=currentView==="teachers"?"teacher":"student";roleSelect.closest(".field").hidden=true;roleSelect.onchange=syncStudentFields;syncStudentFields();
+    courseSelect.onchange=()=>{const selected=courseSelect.value;tariffSelect.innerHTML='<option value="">Tarifni tanlang</option>'+tariffs.filter(x=>x.courseId===selected&&x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+' — '+Number(x.priceUzs).toLocaleString("uz-UZ")+' so‘m</option>').join("");};
+    document.getElementById("accountForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const result=document.getElementById("accountResult");try{const payload={login:f.get("login"),fullName:f.get("fullName"),role:f.get("role"),courseId:f.get("courseId"),tariffId:f.get("tariffId"),groupId:f.get("groupId")};const d=await api("/api/admin/accounts",{method:"POST",body:JSON.stringify(payload)});result.innerHTML=notice("Login: "+d.account.login+" · Vaqtinchalik parol: "+d.account.temporaryPassword+" · Bu parolni hozir o‘quvchiga bering. Birinchi kirishda almashtiradi.","success");document.getElementById("accountForm").reset();roleSelect.value=currentView==="teachers"?"teacher":"student";syncStudentFields();}catch(err){result.innerHTML=notice(err.message,"error");}};
+    main.querySelectorAll("[data-reset-user]").forEach(b=>b.onclick=async()=>{try{const d=await api("/api/admin/users/"+encodeURIComponent(b.dataset.resetUser),{method:"PATCH",body:JSON.stringify({action:"reset_password"})});window.prompt("Bu vaqtinchalik parolni o‘quvchiga xavfsiz yetkazing. Birinchi kirishda almashtiriladi.",d.login+" / "+d.temporaryPassword);}catch(err){alert(err.message);}});
+    main.querySelectorAll("[data-impersonate]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/impersonate",{method:"POST",body:JSON.stringify({userId:b.dataset.impersonate})});await load();}catch(err){alert(err.message);}});
+    main.querySelectorAll("[data-user-status]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/users/"+encodeURIComponent(b.dataset.userStatus),{method:"PATCH",body:JSON.stringify({action:"status",status:b.dataset.nextStatus})});await render();}catch(err){alert(err.message);}});
+  }
+  async function coursesView() {
+    const [c,t]=await Promise.all([api("/api/admin/courses"),api("/api/admin/tariffs")]);
+    const rows=(c.courses||[]).map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.title)+'</td><td><span class="badge '+(x.status==="active"?"":"gray")+'">'+esc(x.status)+'</span></td><td>'+(x.status==="draft"?'<button class="btn secondary" data-activate="'+esc(x.id)+'">Faollashtirish</button>':'—')+'</td></tr>').join("");
+    const tariffRows=(t.tariffs||[]).map(x=>'<tr><td>'+esc(x.courseTitle)+'</td><td>'+esc(x.title)+'</td><td>'+Number(x.priceUzs).toLocaleString("uz-UZ")+' so‘m</td><td>'+esc(x.durationDays?x.durationDays+" kun":"Muddat cheklanmagan")+'</td></tr>').join("");
+    main.innerHTML=head("Kurslar","Kurs katalogi va har bir o‘quvchiga biriktiriladigan tariflar")+
+      '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))"><div class="card"><h3>Kurs qo‘shish</h3><form id="courseForm"><div class="field"><label>Kurs kodi</label><input name="code" placeholder="SAT-MATH" required></div><div class="field"><label>Kurs nomi</label><input name="title" required></div><div class="field"><label>Qisqa izoh</label><textarea name="description" rows="2"></textarea></div><button class="btn">Kurs yaratish</button><div id="courseResult"></div></form></div><div class="card"><h3>Tarif qo‘shish</h3><form id="tariffForm"><div class="field"><label>Kurs</label><select name="courseId" required><option value="">Tanlang</option>'+(c.courses||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div><div class="field"><label>Tarif nomi</label><input name="title" placeholder="Masalan: Online Premium" required></div><div class="field"><label>Narx (so‘m)</label><input name="priceUzs" type="number" min="0" required></div><div class="field"><label>Amal qilish muddati (kun)</label><input name="durationDays" type="number" min="1" placeholder="Bo‘sh qoldirilsa — cheklanmaydi"></div><button class="btn">Tarif yaratish</button><div id="tariffResult"></div></form></div></div>'+
+      '<div class="card" style="margin-top:14px"><h3>Kurslar</h3><div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Kod</th><th>Nomi</th><th>Holat</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="empty">Kurslar hali yo‘q</td></tr>')+'</tbody></table></div></div>'+
+      '<div class="card" style="margin-top:14px"><h3>Tariflar</h3><div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Kurs</th><th>Tarif</th><th>Narx</th><th>Muddat</th></tr></thead><tbody>'+(tariffRows||'<tr><td colspan="4" class="empty">Tariflar hali yo‘q</td></tr>')+'</tbody></table></div></div>';
+    const formGrid=main.querySelector("#courseForm").closest(".grid");
+    groupForms([formGrid],"+ Kurs yoki tarif qo‘shish");
+    const lists=[...main.children].filter(node=>node.classList.contains("card"));
+    const tabs=document.createElement("div");tabs.className="tabs";main.querySelector(".page-head").after(tabs);
+    for(const [i,label] of ["Tariflar","To‘lov tartiblari","Narxlar jadvali","Kurslar"].entries()){
+      const btn=document.createElement("button");btn.textContent=label;tabs.append(btn);btn.onclick=()=>{if(i===1){go("terms");return}tabs.querySelectorAll("button").forEach(n=>n.classList.toggle("selected",n===btn));lists[0].hidden=i!==3;lists[1].hidden=i===3;lists[1].querySelector("h3").textContent=label;};if(i===0)btn.click();
+    }
+    searchRows(main.querySelectorAll("tbody tr"),"Kurs yoki tarif nomi bo‘yicha qidirish…");
+    document.getElementById("courseForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{const d=await api("/api/admin/courses",{method:"POST",body:JSON.stringify({code:f.get("code"),title:f.get("title"),description:f.get("description")})});document.getElementById("courseResult").innerHTML=notice("Kurs yaratildi. Faollashtirish uchun ro‘yxatni yangilang.","success");}catch(err){document.getElementById("courseResult").innerHTML=notice(err.message,"error");}};
+    document.getElementById("tariffForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/admin/tariffs",{method:"POST",body:JSON.stringify({courseId:f.get("courseId"),title:f.get("title"),priceUzs:Number(f.get("priceUzs")),durationDays:f.get("durationDays")||null})});document.getElementById("tariffResult").innerHTML=notice("Tarif qo‘shildi.","success");}catch(err){document.getElementById("tariffResult").innerHTML=notice(err.message,"error");}};
+    main.querySelectorAll("[data-activate]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/status",{method:"POST",body:JSON.stringify({type:"course",id:b.dataset.activate,status:"active"})});await render();}catch(err){alert(err.message);}});
+  }
+  async function groupsView() {
+    if(currentUser.role==="teacher") return teacherHome();
+    const [g,c,u]=await Promise.all([api("/api/admin/groups"),api("/api/admin/courses"),api("/api/admin/users?role=teacher")]);
+    const teachers=u.users||[];
+    const rows=(g.groups||[]).map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.courseTitle)+'</td><td>'+esc(x.schedule||"—")+'</td><td><span class="badge '+(x.status==="active"?"":"gray")+'">'+esc(x.status)+'</span></td><td><button class="btn secondary" data-open-group="'+esc(x.id)+'" data-group-title="'+esc(x.title)+'">Boshqarish</button></td></tr>').join("");
+    main.innerHTML=head("Guruhlar","Faol guruhlarni ochish va o‘qituvchiga biriktirish")+'<div class="card"><h3>Yangi guruh</h3><form id="groupForm"><div class="form-grid"><div class="field"><label>Guruh nomi</label><input name="title" required></div><div class="field"><label>Kurs</label><select name="courseId" required><option value="">Tanlang</option>'+(c.courses||[]).filter(x=>x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div><div class="field"><label>Dars jadvali</label><input name="schedule" placeholder="Du/Ch/Ju, 18:00"></div><div class="field"><label>O‘qituvchilar</label><select name="teacherIds" multiple size="3">'+teachers.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.fullName)+'</option>').join("")+'</select><span class="muted small">Bir nechta o‘qituvchi tanlash mumkin.</span></div></div><div id="groupResult"></div><div class="form-actions"><button class="btn">Guruh yaratish</button></div></form></div><div class="card" style="margin-top:14px"><h3>Guruhlar ro‘yxati</h3><div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Guruh</th><th>Kurs</th><th>Jadval</th><th>Holat</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="empty">Guruhlar hali yo‘q</td></tr>')+'</tbody></table></div></div>';
+    groupForms([main.querySelector("#groupForm").closest(".card")],"+ Guruh yaratish");searchRows(main.querySelectorAll("tbody tr"),"Guruhni qidirish…");
+    document.getElementById("groupForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/admin/groups",{method:"POST",body:JSON.stringify({title:f.get("title"),courseId:f.get("courseId"),schedule:f.get("schedule"),teacherIds:f.getAll("teacherIds")})});await render();}catch(err){document.getElementById("groupResult").innerHTML=notice(err.message,"error");}};
+    main.querySelectorAll("[data-open-group]").forEach(b=>b.onclick=()=>groupDetailsView(b.dataset.openGroup,b.dataset.groupTitle));
+  }
+  async function curriculumView() {
+    const [d,c,t]=await Promise.all([api("/api/admin/curriculum"),api("/api/admin/courses"),api("/api/admin/tariffs")]);
+    const tariffs=t.tariffs||[],plans=d.plans||[],sections=d.sections||[],lessons=d.lessons||[];
+    const cards=plans.map(p=>{
+      const sectionHtml=sections.filter(s=>s.planId===p.id).map(s=>{
+        const lessonHtml=lessons.filter(l=>l.sectionId===s.id).map(l=>
+          '<div class="lesson"><div><strong>'+esc(l.title)+'</strong><div class="muted small">'+(l.videoBytes?Math.ceil(l.videoBytes/1048576)+' MB video':'Video hali yuklanmagan')+'</div></div><div><span class="badge '+(l.status==="published"?"":"gray")+'">'+esc(l.status)+'</span> '+(l.status==="draft"?'<button class="btn secondary" data-lesson-id="'+esc(l.id)+'">Nashr qilish</button>':"")+'<div style="margin-top:8px"><input type="file" accept="video/mp4,video/webm" data-video-file="'+esc(l.id)+'"><button class="btn ghost" data-upload-video="'+esc(l.id)+'">Video yuklash</button></div></div></div>'
+        ).join("");
+        return '<div><strong>'+esc(s.title)+'</strong>'+lessonHtml+'</div>';
+      }).join("");
+      return '<div class="card course-card"><div class="row"><div><h3>'+esc(p.title)+'</h3><div class="muted small">'+esc(p.courseTitle)+'</div></div><span><span class="badge '+(p.status==="active"?"":"gray")+'">'+esc(p.status)+'</span> '+(p.status==="draft"?'<button class="btn secondary" data-plan-id="'+esc(p.id)+'">Faollashtirish</button>':"")+'</span></div>'+sectionHtml+'</div>';
+    }).join("");
+    const courseOptions=(c.courses||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");
+    const planOptions=plans.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");
+    const tariffOptions=tariffs.filter(x=>x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.courseTitle)+' · '+esc(x.title)+'</option>').join("");
+    const lessonOptions=lessons.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");
+    main.innerHTML=head("O‘quv reja","Kurs → o‘quv reja → bo‘lim → dars")+
+      '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr))"><div class="card"><h3>O‘quv reja yaratish</h3><form id="planForm"><div class="field"><label>Kurs</label><select name="courseId" required><option value="">Tanlang</option>'+courseOptions+'</select></div><div class="field"><label>Reja nomi</label><input name="title" required></div><div class="field"><label>Izoh</label><textarea name="description"></textarea></div><button class="btn">Reja yaratish</button><div id="planResult"></div></form></div><div class="card"><h3>Bo‘lim yoki dars qo‘shish</h3><form id="contentForm"><div class="field"><label>Amal</label><select name="action" id="contentAction"><option value="section">Bo‘lim</option><option value="lesson">Dars</option></select></div><div class="field"><label>O‘quv reja</label><select name="planId" id="planSelect"><option value="">Tanlang</option>'+planOptions+'</select></div><div class="field hidden" id="sectionPicker"><label>Bo‘lim</label><select name="sectionId" id="sectionSelect"><option value="">Avval o‘quv rejani tanlang</option></select></div><div class="field"><label>Nomi</label><input name="title" required></div><div class="field" id="descriptionField"><label>Izoh</label><textarea name="description"></textarea></div><button class="btn">Qo‘shish</button><div id="contentResult"></div></form></div></div>'+
+      '<div class="card" style="margin-top:14px"><h3>Tarifga dars biriktirish</h3><p class="muted small">O‘quvchi faqat o‘z tarifiga biriktirilgan darslarni ko‘radi.</p><form id="grantForm" class="form-grid"><div class="field"><label>Tarif</label><select name="tariffId" required><option value="">Tanlang</option>'+tariffOptions+'</select></div><div class="field"><label>Dars</label><select name="lessonId" required><option value="">Tanlang</option>'+lessonOptions+'</select></div><div class="form-actions"><button class="btn">Tarifga biriktirish</button></div><div id="grantResult"></div></form></div>'+
+      '<div class="stack" style="margin-top:14px">'+(cards||'<div class="card empty">O‘quv rejalari hali yo‘q</div>')+'</div>';
+    groupForms([main.querySelector("#planForm").closest(".grid"),main.querySelector("#grantForm").closest(".card")],"+ Qo‘shish");
+    main.querySelectorAll(".course-card").forEach((card,i)=>{const details=document.createElement("details"),summary=document.createElement("summary"),p=plans[i];summary.textContent=p.title+" · "+sections.filter(s=>s.planId===p.id).length+" bo‘lim · "+lessons.filter(l=>l.planId===p.id).length+" mavzu";summary.className="plan-label";const badge=document.createElement("span");badge.className="badge";badge.textContent=p.status==="active"?"Faol":"Qoralama";summary.append(badge);details.append(summary,...card.childNodes);card.append(details)});
+    searchRows(main.querySelectorAll(".course-card"),"O‘quv rejani qidirish…");
+    document.getElementById("planForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/admin/curriculum",{method:"POST",body:JSON.stringify({action:"plan",courseId:f.get("courseId"),title:f.get("title"),description:f.get("description")})});await render();}catch(err){document.getElementById("planResult").innerHTML=notice(err.message,"error");}};
+    const action=document.getElementById("contentAction"),planSelect=document.getElementById("planSelect"),sectionSelect=document.getElementById("sectionSelect");
+    const refreshSections=()=>{sectionSelect.innerHTML='<option value="">Tanlang</option>'+sections.filter(x=>x.planId===planSelect.value).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");};
+    planSelect.onchange=refreshSections;action.onchange=()=>{const isLesson=action.value==="lesson";document.getElementById("sectionPicker").classList.toggle("hidden",!isLesson);document.getElementById("descriptionField").classList.toggle("hidden",!isLesson);sectionSelect.required=isLesson;refreshSections();};
+    document.getElementById("contentForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const isLesson=f.get("action")==="lesson";const body=isLesson?{action:"lesson",sectionId:f.get("sectionId"),title:f.get("title"),description:f.get("description")}:{action:"section",planId:f.get("planId"),title:f.get("title")};try{await api("/api/admin/curriculum",{method:"POST",body:JSON.stringify(body)});await render();}catch(err){document.getElementById("contentResult").innerHTML=notice(err.message,"error");}};
+    document.getElementById("grantForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/admin/curriculum",{method:"POST",body:JSON.stringify({action:"grant_lesson",tariffId:f.get("tariffId"),lessonId:f.get("lessonId")})});document.getElementById("grantResult").innerHTML=notice("Dars tarifga biriktirildi.","success");}catch(err){document.getElementById("grantResult").innerHTML=notice(err.message,"error");}};
+    main.querySelectorAll("[data-plan-id]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/status",{method:"POST",body:JSON.stringify({type:"plan",id:b.dataset.planId,status:"active"})});await render();}catch(err){alert(err.message);}});
+    main.querySelectorAll("[data-lesson-id]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/status",{method:"POST",body:JSON.stringify({type:"lesson",id:b.dataset.lessonId,status:"published"})});await render();}catch(err){alert(err.message);}});
+    main.querySelectorAll("[data-upload-video]").forEach(b=>b.onclick=async()=>{const input=main.querySelector('[data-video-file="'+b.dataset.uploadVideo+'"]');const file=input?.files?.[0];if(!file){alert("Avval MP4 yoki WebM video tanlang.");return;}const label=b.textContent;b.disabled=true;try{await uploadVideo(b.dataset.uploadVideo,file,p=>{b.textContent=p+"%"});alert("Video yuklandi.");await render();}catch(err){alert(err.message);}finally{b.disabled=false;b.textContent=label}});
+  }
+  async function quizzesView() {
+    const [ld,qd]=await Promise.all([api("/api/teacher/lessons"),api("/api/admin/quizzes")]);
+    const lessons=ld.lessons||[],quizzes=qd.quizzes||[];
+    const cards=quizzes.map(q=>'<div class="card" style="margin-top:12px"><div class="row"><div><h3>'+esc(q.title)+'</h3><div class="muted small">'+esc(q.lessonTitle)+' · O‘tish: '+esc(q.requiredScore)+'% · '+esc(q.questionCount)+' savol</div></div><div><span class="badge '+(q.status==="published"?"":"gray")+'">'+esc(q.status)+'</span> '+(currentUser.role==="leader"&&q.status==="draft"?'<button class="btn secondary" data-publish-quiz="'+esc(q.id)+'">Nashr qilish</button>':"")+'</div></div><details style="margin-top:12px"><summary class="btn ghost" style="display:inline-block">Savol qo‘shish</summary><form data-question-form="'+esc(q.id)+'"><div class="field"><label>Savol matni</label><textarea name="prompt" required></textarea></div><div class="form-grid"><div class="field"><label>A varianti</label><input name="A" required></div><div class="field"><label>B varianti</label><input name="B" required></div><div class="field"><label>C varianti</label><input name="C" required></div><div class="field"><label>D varianti</label><input name="D" required></div></div><div class="form-grid"><div class="field"><label>To‘g‘ri javob</label><select name="answerKey"><option>A</option><option>B</option><option>C</option><option>D</option></select></div><div class="field"><label>Xato turi (ixtiyoriy)</label><select name="errorType"><option value="">Belgilanmaydi</option><option value="calculation">Hisob/ishora</option><option value="rule">Formula/qoida</option><option value="reading">Shartni o‘qish</option><option value="time">Vaqt/shoshilish</option></select></div></div><div class="field"><label>Tushuntirish</label><textarea name="explanation"></textarea></div><button class="btn">Savolni saqlash</button><div class="question-result"></div></form></details></div>').join("");
+    main.innerHTML=head("Testlar","Darsga test qo‘shish, savollar kiritish va testni nashr qilish")+
+      '<div class="card"><h3>Yangi test</h3><form id="quizForm" class="form-grid"><div class="field"><label>Dars</label><select name="lessonId" required><option value="">Tanlang</option>'+lessons.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.courseTitle)+' · '+esc(l.title)+'</option>').join("")+'</select></div><div class="field"><label>Test nomi</label><input name="title" required></div><div class="field"><label>O‘tish foizi</label><input type="number" name="requiredScore" value="70" min="0" max="100" required></div><div class="form-actions"><button class="btn">Test yaratish</button></div><div id="quizResult"></div></form></div>'+
+      (cards||'<div class="card empty" style="margin-top:12px">Hozircha test yaratilmagan</div>');
+    document.getElementById("quizForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/admin/quizzes",{method:"POST",body:JSON.stringify({lessonId:f.get("lessonId"),title:f.get("title"),requiredScore:Number(f.get("requiredScore"))})});await render();}catch(err){document.getElementById("quizResult").innerHTML=notice(err.message,"error");}};
+    main.querySelectorAll("[data-question-form]").forEach(form=>form.onsubmit=async e=>{e.preventDefault();const f=new FormData(form);try{await api("/api/admin/questions",{method:"POST",body:JSON.stringify({quizId:form.dataset.questionForm,prompt:f.get("prompt"),options:["A","B","C","D"].map(key=>({key,text:f.get(key)})),answerKey:f.get("answerKey"),errorType:f.get("errorType"),explanation:f.get("explanation")})});await render();}catch(err){form.querySelector(".question-result").innerHTML=notice(err.message,"error");}});
+    main.querySelectorAll("[data-publish-quiz]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/status",{method:"POST",body:JSON.stringify({type:"quiz",id:b.dataset.publishQuiz,status:"published"})});await render();}catch(err){alert(err.message);}});
+  }
+  async function teacherHome() {
+    const d=await api("/api/teacher/home");const rows=(d.groups||[]).map(g=>'<div class="card"><div class="row"><div><h3>'+esc(g.title)+'</h3><div class="muted small">'+esc(g.courseTitle)+'</div></div><span class="badge">'+esc(g.activeStudents)+' o‘quvchi</span></div><p class="muted">'+esc(g.schedule||"Jadval kiritilmagan")+'</p><button class="btn secondary" data-open-group="'+esc(g.id)+'" data-group-title="'+esc(g.title)+'">Guruhni boshqarish</button></div>').join("");
+    main.innerHTML=head("Mening guruhlarim","Sizga biriktirilgan faol guruhlar")+'<div class="stack">'+(rows||'<div class="card empty">Hozircha guruh biriktirilmagan</div>')+'</div>';
+    main.querySelectorAll("[data-open-group]").forEach(b=>b.onclick=()=>groupDetailsView(b.dataset.openGroup,b.dataset.groupTitle));
+  }
+  async function groupDetailsView(groupId,groupTitle) {
+    main.innerHTML=head(groupTitle,"Guruh, davomat va vazifalar")+'<div class="row"><button id="backGroups" class="btn ghost">← Guruhlarga qaytish</button></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:14px"><div class="card"><h3>Dars qo‘shish</h3><form id="sessionForm"><div class="field"><label>Sana va vaqt</label><input type="datetime-local" name="startsAt" required></div><div class="field"><label>Mavzu</label><input name="topic"></div><button class="btn">Dars jadvalga qo‘shish</button><div id="sessionResult"></div></form></div><div class="card"><h3>Uy vazifasi berish</h3><form id="assignmentCreate"><div class="field"><label>Vazifa nomi</label><input name="title" required></div><div class="field"><label>Topshiriq</label><textarea name="instructions" rows="3"></textarea></div><div class="field"><label>Muddati</label><input type="datetime-local" name="dueAt"></div><button class="btn">Vazifani berish</button><div id="assignmentCreateResult"></div></form></div></div><div class="stack" id="groupPanels" style="margin-top:14px"><div class="card empty">Yuklanmoqda…</div></div>';
+    document.getElementById("backGroups").onclick=()=>currentUser.role==="teacher"?teacherHome():groupsView();
+    document.getElementById("sessionForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/teacher/groups/"+encodeURIComponent(groupId)+"/sessions",{method:"POST",body:JSON.stringify({startsAt:f.get("startsAt"),topic:f.get("topic")})});await groupDetailsView(groupId,groupTitle);}catch(err){document.getElementById("sessionResult").innerHTML=notice(err.message,"error");}};
+    document.getElementById("assignmentCreate").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/teacher/groups/"+encodeURIComponent(groupId)+"/assignments",{method:"POST",body:JSON.stringify({title:f.get("title"),instructions:f.get("instructions"),dueAt:f.get("dueAt")||null})});await groupDetailsView(groupId,groupTitle);}catch(err){document.getElementById("assignmentCreateResult").innerHTML=notice(err.message,"error");}};
+    const [students,sessions,assignments]=await Promise.all([
+      api("/api/teacher/groups/"+encodeURIComponent(groupId)+"/students"),
+      api("/api/teacher/groups/"+encodeURIComponent(groupId)+"/sessions"),
+      api("/api/teacher/groups/"+encodeURIComponent(groupId)+"/assignments")
+    ]);
+    const roster=(students.students||[]).map(s=>'<tr><td>'+esc(s.fullName)+'</td><td>'+esc(s.login)+'</td><td>'+esc(s.periodNumber)+'</td></tr>').join("");
+    const sessionCards=(sessions.sessions||[]).map(s=>'<div class="row"><div><strong>'+esc(s.topic||"Dars")+'</strong><div class="muted small">'+esc(s.startsAt)+' · '+esc(s.status)+'</div></div><button class="btn secondary" data-attendance="'+esc(s.id)+'">Davomat</button><div id="attendance-'+esc(s.id)+'"></div></div>').join("");
+    const assignmentCards=(assignments.assignments||[]).map(a=>'<div class="row"><div><strong>'+esc(a.title)+'</strong><div class="muted small">'+esc(a.dueAt||"Muddatsiz")+' · '+esc(a.submissions)+' ta javob</div></div><button class="btn secondary" data-review="'+esc(a.id)+'">Javoblarni tekshirish</button></div><div id="review-'+esc(a.id)+'"></div>').join("");
+    document.getElementById("groupPanels").innerHTML='<div class="card"><h3>O‘quvchilar ('+(students.students||[]).length+')</h3><div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Ism</th><th>Login</th><th>Davr</th></tr></thead><tbody>'+(roster||'<tr><td colspan="3" class="empty">Faol o‘quvchi yo‘q</td></tr>')+'</tbody></table></div></div><div class="card"><h3>Darslar va davomat</h3><div class="stack" style="margin-top:12px">'+(sessionCards||'<div class="empty">Dars jadvali hali yo‘q</div>')+'</div></div><div class="card"><h3>Uy vazifalari</h3><div class="stack" style="margin-top:12px">'+(assignmentCards||'<div class="empty">Vazifa hali berilmagan</div>')+'</div></div>';
+    main.querySelectorAll("[data-attendance]").forEach(b=>b.onclick=async()=>{
+      const box=document.getElementById("attendance-"+b.dataset.attendance);
+      try{
+        const data=await api("/api/teacher/attendance?sessionId="+encodeURIComponent(b.dataset.attendance));
+        const items=data.students||[];
+        box.innerHTML='<form data-attendance-form="'+esc(b.dataset.attendance)+'"><div class="table-wrap"><table><thead><tr><th>O‘quvchi</th><th>Holat</th><th>Izoh</th></tr></thead><tbody>'+items.map(s=>'<tr><td>'+esc(s.fullName)+'</td><td><select name="status_'+esc(s.enrollmentId)+'" required><option value="">Tanlang</option><option value="present" '+(s.status==="present"?"selected":"")+'>Keldi</option><option value="late" '+(s.status==="late"?"selected":"")+'>Kechikdi</option><option value="absent" '+(s.status==="absent"?"selected":"")+'>Kelmagan</option><option value="excused" '+(s.status==="excused"?"selected":"")+'>Sababli</option></select></td><td><input name="note_'+esc(s.enrollmentId)+'" value="'+esc(s.note||"")+'"></td></tr>').join("")+'</tbody></table></div><button class="btn" style="margin-top:10px">Davomatni saqlash</button><div class="attendance-result"></div></form>';
+        box.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const records=items.map(s=>({enrollmentId:s.enrollmentId,status:f.get("status_"+s.enrollmentId),note:f.get("note_"+s.enrollmentId)||""}));try{await api("/api/teacher/attendance",{method:"POST",body:JSON.stringify({sessionId:b.dataset.attendance,records})});box.querySelector(".attendance-result").innerHTML=notice("Davomat saqlandi.","success");}catch(err){box.querySelector(".attendance-result").innerHTML=notice(err.message,"error");}};
+      }catch(err){box.innerHTML=notice(err.message,"error");}
+    });
+    main.querySelectorAll("[data-review]").forEach(b=>b.onclick=async()=>{
+      const box=document.getElementById("review-"+b.dataset.review);
+      try{
+        const data=await api("/api/teacher/assignments/"+encodeURIComponent(b.dataset.review));
+        box.innerHTML='<div class="stack">'+(data.submissions||[]).map(s=>'<div class="card"><strong>'+esc(s.fullName)+'</strong><p>'+esc(s.response||"Javob hali yuborilmagan")+'</p><form data-grade-form="'+esc(s.enrollmentId)+'"><div class="form-grid"><div class="field"><label>Baho (0–100)</label><input name="score" type="number" min="0" max="100" value="'+esc(s.score??"")+'" required></div><div class="field"><label>Fikr</label><input name="feedback" value="'+esc(s.feedback||"")+'"></div></div><button class="btn">Bahoni saqlash</button></form></div>').join("")+'</div>';
+        box.querySelectorAll("[data-grade-form]").forEach(form=>form.onsubmit=async e=>{e.preventDefault();const f=new FormData(form);try{await api("/api/teacher/assignments/"+encodeURIComponent(b.dataset.review),{method:"PATCH",body:JSON.stringify({enrollmentId:form.dataset.gradeForm,score:Number(f.get("score")),feedback:f.get("feedback")})});form.insertAdjacentHTML("beforeend",notice("Baho saqlandi.","success"));}catch(err){form.insertAdjacentHTML("beforeend",notice(err.message,"error"));}});
+      }catch(err){box.innerHTML=notice(err.message,"error");}
+    });
+  }
+  async function studentHome() {
+    const d=await api("/api/student/home");const courses=d.courses||[];
+    const blocks=courses.map(c=>'<div class="card course-card"><div class="row"><div><h3>'+esc(c.courseTitle)+'</h3><div class="muted small">'+esc(c.tariffTitle)+(c.groupTitle?" · "+esc(c.groupTitle):"")+'</div></div><span class="badge">Faol</span></div><div class="muted small">Amal qilish muddati: '+esc(c.endsOn||"cheklanmagan")+'</div>'+
+      (c.lessons||[]).map(l=>'<div><div class="lesson"><div><strong>'+esc(l.title)+'</strong>'+(l.description&&l.progressStatus!=="locked"?'<details><summary>Darsni o‘qish</summary><p style="white-space:pre-line;max-width:70ch">'+esc(l.description)+'</p></details>':'')+'</div><div><span class="badge '+(l.progressStatus==="completed"?"":"gray")+'">'+esc(l.progressStatus==="completed"?"Bajarilgan":l.progressStatus==="available"?"Ochiq":l.progressStatus==="in_progress"?"Jarayonda":"Yopiq")+'</span> '+(l.quizId&&l.progressStatus!=="locked"?'<button class="btn secondary" data-quiz="'+esc(l.quizId)+'" data-mount="quiz-'+esc(l.id)+'">Test</button>':"")+'</div></div>'+
+      (l.hasVideo&&l.progressStatus!=="locked"?'<div style="position:relative;margin-top:8px"><video controls playsinline preload="none" controlsList="nodownload" oncontextmenu="return false" style="width:100%;max-height:360px;border-radius:12px;background:#111" src="/api/student/media/'+encodeURIComponent(l.id)+'"></video><span style="position:absolute;top:12px;right:14px;background:#00000066;color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;pointer-events:none">'+esc(currentUser.login)+'</span></div>':"")+ 
+      '<div id="quiz-'+esc(l.id)+'"></div></div>').join("")+'</div>').join("");
+    const summary=d.summary||{};
+    const attendancePercent=summary.attendanceTotal?Math.round(100*summary.attendanceAttended/summary.attendanceTotal):0;
+    main.innerHTML=head("Mening kurslarim","Sizga biriktirilgan tarif, dars va natijalar")+
+      '<div class="card"><strong>Davomat:</strong> '+esc(summary.attendanceAttended||0)+' / '+esc(summary.attendanceTotal||0)+' ta dars ('+attendancePercent+'%) · <strong>Qayta ishlash kerak:</strong> '+esc(summary.openErrorCount||0)+' ta savol</div>'+ 
+      '<div class="stack">'+(blocks||'<div class="card empty">Faol kurs topilmadi. Rahbaringiz bilan bog‘laning.</div>')+'</div>';
+    main.querySelectorAll("[data-quiz]").forEach(button=>button.onclick=()=>openQuiz(button.dataset.quiz,button.dataset.mount));
+  }
+  async function openQuiz(quizId,mountId) {
+    const mount=document.getElementById(mountId);if(!mount)return;
+    try {
+      const d=await api("/api/student/quiz/"+encodeURIComponent(quizId));
+      const questions=d.questions||[];
+      mount.innerHTML='<div class="card" style="margin-top:10px"><h3>'+esc(d.quiz.title)+'</h3><p class="muted small">O‘tish uchun kamida '+esc(d.quiz.requiredScore)+'% kerak.</p><form data-quiz-form><div class="stack">'+questions.map((q,index)=>{
+        const options=(q.options||[]).map((o,i)=>{const value=o&&typeof o==="object"?String(o.key??o.value??i):String(o);const label=o&&typeof o==="object"?String(o.text??o.label??o.value??value):String(o);return '<label class="field" style="display:flex;grid-template-columns:auto 1fr;align-items:center;gap:8px"><input style="width:auto" type="radio" name="'+esc(q.id)+'" value="'+esc(value)+'"><span>'+esc(label)+'</span></label>';}).join("");
+        return '<div class="card"><strong>'+(index+1)+'. '+esc(q.prompt)+'</strong>'+options+'</div>';
+      }).join("")+'</div><button class="btn" style="margin-top:12px">Javoblarni yuborish</button></form><div data-quiz-result></div></div>';
+      mount.querySelector("[data-quiz-form]").onsubmit=async e=>{e.preventDefault();const answers={};for(const [key,value] of new FormData(e.currentTarget).entries())answers[key]=value;try{const result=await api("/api/student/quiz/"+encodeURIComponent(quizId),{method:"POST",body:JSON.stringify({answers})});mount.querySelector("[data-quiz-result]").innerHTML=notice("Natija: "+result.score+"%. "+result.message,result.passed?"success":"error");if(result.passed)setTimeout(()=>studentHome(),1200);}catch(err){mount.querySelector("[data-quiz-result]").innerHTML=notice(err.message,"error");}};
+    } catch(err) {mount.innerHTML=notice(err.message,"error");}
+  }
+  async function practiceView() {
+    const d=await api("/api/student/practice"),stats=d.stats||{open:0,mastered:0,byType:{}},qs=d.questions||[];
+    const types=Object.entries(stats.byType||{}).map(([k,v])=>'<span class="badge gold">'+esc(k)+': '+v+'</span>').join(" ");
+    const cards=qs.map((q,i)=>{
+      const opts=(q.options||[]).map((o,j)=>{
+        const value=o&&typeof o==="object"?String(o.key??o.value??j):String(o);
+        const label=o&&typeof o==="object"?String(o.text??o.label??o.value??value):String(o);
+        return '<label class="row" style="justify-content:flex-start;padding:7px 0"><input type="radio" style="width:auto;margin:0 8px 0 0" name="'+esc(q.id)+'" value="'+esc(value)+'"><span>'+esc(label)+'</span></label>';
+      }).join("");
+      return '<div class="card"><div class="row"><strong>'+(i+1)+'. '+esc(q.prompt)+'</strong><span class="badge gray">'+esc(q.errorType)+'</span></div><div class="muted small">'+esc(q.lessonTitle)+'</div>'+opts+'<div data-fb="'+esc(q.id)+'"></div></div>';
+    }).join("");
+    main.innerHTML=head("Xatolar ustida ishlash","Testlarda xato qilgan savollaringiz qayta beriladi. Mashq natijasi dars ochilishiga ta’sir qilmaydi.")+
+      '<div class="grid" style="margin-bottom:14px">'+cardMetric("Tuzatilishi kerak",stats.open)+cardMetric("Tuzatilgan xatolar",stats.mastered)+'</div>'+
+      (types?'<p>'+types+'</p>':"")+
+      (qs.length?'<form id="practiceForm" class="stack">'+cards+'<button class="btn">Javoblarni tekshirish</button></form><div id="practiceResult"></div>':'<div class="card empty">Hozircha tuzatiladigan xato yo‘q. Testlar topshirilgach, xato savollar shu yerda paydo bo‘ladi.</div>');
+    const form=document.getElementById("practiceForm");if(!form)return;
+    form.onsubmit=async e=>{
+      e.preventDefault();const answers={};
+      for(const [key,value] of new FormData(form).entries())answers[key]=String(value);
+      const btn=form.querySelector("button");btn.disabled=true;
+      try{
+        const r=await api("/api/student/practice",{method:"POST",body:JSON.stringify({answers})});
+        for(const a of r.answers){const box=form.querySelector('[data-fb="'+(window.CSS&&CSS.escape?CSS.escape(a.questionId):a.questionId)+'"]');if(box)box.innerHTML=notice(a.correct?"To‘g‘ri! Xato tuzatildi.":(a.explanation||"Noto‘g‘ri. Mavzuni qayta ko‘rib chiqing."),a.correct?"success":"error")}
+        document.getElementById("practiceResult").innerHTML=notice(r.message+" Qolgan xatolar: "+r.remaining+".","success")+'<button class="btn secondary" id="practiceAgain">Yana mashq qilish</button>';
+        document.getElementById("practiceAgain").onclick=()=>practiceView();
+      }catch(err){document.getElementById("practiceResult").innerHTML=notice(err.message,"error");btn.disabled=false}
+    };
+  }
+  async function studentAssignmentsView() {
+    const d=await api("/api/student/assignments"),items=d.assignments||[];
+    const cards=items.map(a=>'<div class="card"><div class="row"><div><h3>'+esc(a.title)+'</h3><div class="muted small">'+esc(a.groupTitle)+(a.lessonTitle?" · "+esc(a.lessonTitle):"")+'</div></div><span class="badge '+(a.score!==null?"":"gray")+'">'+(a.score!==null?"Baho: "+esc(a.score):a.submittedAt?"Tekshirilmoqda":"Yuborilmagan")+'</span></div><p>'+esc(a.instructions||"")+'</p><p class="muted small">Topshirish muddati: '+esc(a.dueAt||"Ko‘rsatilmagan")+'</p><form data-assignment-form="'+esc(a.id)+'"><div class="field"><label>Javobingiz</label><textarea name="response" rows="4" maxlength="10000" required>'+esc(a.response||"")+'</textarea></div><button class="btn">'+(a.response?"Javobni yangilash":"Vazifani yuborish")+'</button></form>'+(a.feedback?notice("O‘qituvchi fikri: "+a.feedback,"success"):"")+'</div>').join("");
+    main.innerHTML=head("Vazifalar","O‘qituvchi bergan vazifalar va fikrlar")+'<div class="stack">'+(cards||'<div class="card empty">Hozircha vazifa yo‘q</div>')+'</div>';
+    main.querySelectorAll("[data-assignment-form]").forEach(form=>form.onsubmit=async e=>{e.preventDefault();const f=new FormData(form);try{await api("/api/student/assignments",{method:"POST",body:JSON.stringify({assignmentId:form.dataset.assignmentForm,response:f.get("response")})});await studentAssignmentsView();}catch(err){form.insertAdjacentHTML("beforeend",notice(err.message,"error"));}});
+  }
+  async function load() {
+    try {
+      const d=await api("/api/auth/me");currentUser=d.user;
+      if(!currentUser){const s=await api("/api/auth/setup-status");showAuth("",false);if(s.available)document.getElementById("setupLink").classList.remove("hidden");return;}
+      if(currentUser.mustChangePassword){showPasswordChange();return;}
+      currentView="home";shell();
+    } catch { showAuth("Tizimga ulanishda xatolik. Birozdan so‘ng qayta urinib ko‘ring."); }
+  }
+  function showPasswordChange() {
+    app.classList.add("hidden");auth.classList.remove("hidden");
+    auth.innerHTML='<div class="auth-card"><div class="brand"><span class="brand-mark">L</span><span>Levelup Mathh</span></div><h1>Parolni yangilang</h1><p class="muted">Hisobdan foydalanishdan oldin yangi parol belgilang.</p><form id="passwordForm"><div class="field"><label>Hozirgi parol</label><input name="currentPassword" type="password" required></div><div class="field"><label>Yangi parol (kamida 12 belgi)</label><input name="newPassword" type="password" required minlength="12"></div><button class="btn full">Parolni saqlash</button><div id="passwordResult"></div></form></div>';
+    document.getElementById("passwordForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/auth/password",{method:"POST",body:JSON.stringify({currentPassword:f.get("currentPassword"),newPassword:f.get("newPassword")})});await load();}catch(err){document.getElementById("passwordResult").innerHTML=notice(err.message,"error");}};
+  }
+  load();
+})();
+</script>
+</body>
+</html>
+

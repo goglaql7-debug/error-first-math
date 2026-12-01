@@ -1,0 +1,1 @@
+CREATE TABLE video_chunks(lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE, seq INTEGER NOT NULL, mime TEXT NOT NULL, bytes BLOB NOT NULL, PRIMARY KEY(lesson_id,seq));

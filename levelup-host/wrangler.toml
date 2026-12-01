@@ -1,0 +1,12 @@
+name = "levelup-mathh"
+main = "dist/server/index.js"
+compatibility_date = "2026-01-01"
+
+[build]
+command = "python3 build.py"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "levelup-db"
+database_id = "BU_YERGA_wrangler_d1_create_NATIJASIDAGI_ID_NI_QOYING"
+migrations_dir = "migrations"
