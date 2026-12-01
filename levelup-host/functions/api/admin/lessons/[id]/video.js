@@ -54,7 +54,7 @@ export async function onRequestPost({ request, env, data, params }) {
     if (!["video/mp4", "video/webm"].includes(mime)) return json({ error: "Hozircha MP4 yoki WebM video qabul qilinadi." }, 415);
     if (index === 0) {
       const used = await env.DB.prepare("SELECT COALESCE(SUM(video_bytes),0) AS n FROM lessons").first("n");
-      if (used + size > STORAGE_CAP_BYTES) {
+      if (used + size - (lesson.videoBytes || 0) > STORAGE_CAP_BYTES) {
         return json({ error: "Video xotirasi to‘lgan. Eski videolarni almashtiring yoki kichikroq video yuklang." }, 507);
       }
       // Tugallanmay qolgan avvalgi urinishlarni tozalash (joriy video tegilmaydi).
@@ -90,4 +90,39 @@ export async function onRequestPost({ request, env, data, params }) {
   }
 
   return json({ error: "Noma’lum amal." }, 400);
+}
+
+export async function onRequestDelete({ request, env, data, params }) {
+  const actor = data.user;
+  if (!actor) return json({ error: "Avval tizimga kiring." }, 401);
+  if (!["leader", "teacher"].includes(actor.role) || actor.must_change_password) {
+    return json({ error: "Videoni o‘chirish uchun o‘qituvchi yoki rahbar hisobi kerak." }, 403);
+  }
+  if (!requireSameOrigin(request)) return json({ error: "Origin noto‘g‘ri." }, 403);
+
+  const lesson = await env.DB.prepare(
+    `SELECT l.id, l.video_key AS videoKey, p.course_id AS courseId
+     FROM lessons l
+     JOIN plan_sections s ON s.id = l.section_id
+     JOIN learning_plans p ON p.id = s.plan_id
+     WHERE l.id = ?`
+  ).bind(params.id).first();
+  if (!lesson) return json({ error: "Dars topilmadi." }, 404);
+  if (!lesson.videoKey) return json({ error: "Bu darsga video yuklanmagan." }, 404);
+
+  if (actor.role === "teacher") {
+    const assigned = await env.DB.prepare(
+      `SELECT 1 FROM group_teachers gt
+       JOIN student_groups g ON g.id = gt.group_id
+       WHERE gt.teacher_id = ? AND g.course_id = ? AND g.status = 'active'
+       LIMIT 1`
+    ).bind(actor.id, lesson.courseId).first();
+    if (!assigned) return json({ error: "Bu kursga biriktirilgan o‘qituvchi emassiz." }, 403);
+  }
+
+  await env.DB.batch([
+    env.DB.prepare("UPDATE lessons SET video_key = NULL, video_bytes = NULL WHERE id = ?").bind(lesson.id),
+    env.DB.prepare("DELETE FROM video_chunks WHERE lesson_id = ?").bind(lesson.id),
+  ]);
+  return json({ ok: true });
 }
