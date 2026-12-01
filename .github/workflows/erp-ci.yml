@@ -1,0 +1,127 @@
+name: ERP CI/CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: levelup-host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build worker and apply migrations
+        run: python build.py
+
+      - name: Syntax-check worker bundle
+        run: |
+          cp dist/server/index.js /tmp/levelup-worker.mjs
+          node --check /tmp/levelup-worker.mjs
+
+      - name: Syntax-check API modules
+        run: |
+          python - <<'PY'
+          import pathlib, subprocess, sys
+          bad = []
+          files = list(pathlib.Path("functions").rglob("*.js"))
+          out = pathlib.Path("/tmp/jscheck")
+          out.mkdir(parents=True, exist_ok=True)
+          for path in files:
+              target = out / (path.as_posix().replace("/", "_") + ".mjs")
+              target.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+              result = subprocess.run(["node", "--check", str(target)], capture_output=True, text=True)
+              if result.returncode != 0:
+                  bad.append(path.as_posix() + "\n" + result.stderr)
+          print(f"checked {len(files)} files")
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          PY
+
+      - name: Verify migration journal
+        run: |
+          python - <<'PY'
+          import json
+          journal = json.load(open("drizzle/meta/_journal.json", encoding="utf-8"))
+          entries = journal.get("entries") or []
+          assert journal.get("dialect") == "sqlite", journal.get("dialect")
+          assert entries, "migration journal is empty"
+          print(f"journal entries: {len(entries)}")
+          PY
+
+      - name: Pack deploy bundle
+        run: |
+          mkdir -p /tmp/erp-bundle
+          cp dist/server/index.js /tmp/erp-bundle/index.js
+          cp -a drizzle /tmp/erp-bundle/drizzle
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          root = Path("/tmp/erp-bundle")
+          archive = Path("/tmp/erp-worker.zip")
+          with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
+              for path in root.rglob("*"):
+                  if path.is_file():
+                      zf.write(path, path.relative_to(root).as_posix())
+          print(archive, archive.stat().st_size)
+          PY
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: erp-worker
+          path: /tmp/erp-worker.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish release bundle
+    needs: build
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: erp-worker
+          path: release
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            tag="erp-build-${GITHUB_RUN_NUMBER}"
+            title="ERP build ${GITHUB_RUN_NUMBER}"
+          else
+            tag="${GITHUB_REF_NAME}"
+            title="ERP ${GITHUB_REF_NAME}"
+          fi
+          gh release create "$tag" release/erp-worker.zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$title" \
+            --target "${GITHUB_SHA}" \
+            --notes "Levelup ERP worker bundle (dist/server/index.js) and Drizzle SQL migrations. Commit ${GITHUB_SHA}."
