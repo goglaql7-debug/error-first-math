@@ -19,7 +19,8 @@ export async function onRequestGet({ env, data, request }) {
      LEFT JOIN courses c ON c.id = e.course_id
      LEFT JOIN tariffs t ON t.id = e.tariff_id
      LEFT JOIN student_groups g ON g.id = e.group_id
-     WHERE u.role IN ('student', 'teacher') AND (? IS NULL OR u.role = ?)
+     WHERE u.role IN ('student', 'teacher') AND u.is_archived = 0
+       AND (? IS NULL OR u.role = ?)
      ORDER BY u.full_name COLLATE NOCASE
      LIMIT 500`
   ).bind(role || null, role || null).all();
