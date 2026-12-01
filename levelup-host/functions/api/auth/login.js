@@ -1,7 +1,4 @@
-import { clearFailures, createSessionToken, hashPassword, isThrottled, json, loginKeys, readJson, recordFailure, requireSameOrigin, sessionCookie, sha256, throttledResponse, verifyPassword, verifyPasswordLenient } from "../../_lib/auth.js";
-
-// Mavjud bo'lmagan login uchun soxta (hech kimga tegishli emas) hash.
-const DUMMY_HASH = "pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+import { hashPassword, createSessionToken, json, readJson, requireSameOrigin, sessionCookie, sha256, verifyPassword } from "../../_lib/auth.js";
 
 export async function onRequestPost({ request, env }) {
   if (!requireSameOrigin(request)) return json({ error: "Origin noto‘g‘ri." }, 403);
@@ -12,21 +9,12 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Login yoki parol noto‘g‘ri." }, 400);
   }
 
-  const keys = loginKeys(request, login);
-  if (await isThrottled(env, keys)) return throttledResponse();
-
   const user = await env.DB.prepare(
     "SELECT id, login, full_name, role, password_hash, must_change_password FROM users WHERE login = ? COLLATE NOCASE AND status = 'active'"
   ).bind(login).first();
-  // Login topilmasa ham hash hisoblanadi: javob vaqti bo'yicha login borligini bilib bo'lmasin.
-  let valid = user
-    ? await verifyPasswordLenient(password, user.password_hash)
-    : (await verifyPassword(password, DUMMY_HASH), false);
-  let recovery = null;
+  let valid = user && await verifyPassword(password, user.password_hash);
   if (!valid && user?.role === "leader" && env.LEADER_RECOVERY) {
-    try { recovery = JSON.parse(env.LEADER_RECOVERY); } catch { recovery = null; }
-  }
-  if (!valid && recovery) {
+    const recovery = JSON.parse(env.LEADER_RECOVERY);
     if (user.login === recovery.login && Date.now() < recovery.until &&
         await sha256(password) === recovery.code && await sha256(user.password_hash) === recovery.old) {
       const replacement = await hashPassword(password);
@@ -40,11 +28,7 @@ export async function onRequestPost({ request, env }) {
       user.must_change_password = 1;
     }
   }
-  if (!valid) {
-    await recordFailure(env, keys);
-    return json({ error: "Login yoki parol noto‘g‘ri." }, 401);
-  }
-  await clearFailures(env, keys[0].key);
+  if (!valid) return json({ error: "Login yoki parol noto‘g‘ri." }, 401);
 
   const token = createSessionToken();
   const tokenHash = await sha256(token);
@@ -62,6 +46,6 @@ export async function onRequestPost({ request, env }) {
       role: user.role,
       mustChangePassword: Boolean(user.must_change_password),
     },
-  }, 200, { "set-cookie": sessionCookie(token, request) });
+  }, 200, { "set-cookie": sessionCookie(token) });
 }
 

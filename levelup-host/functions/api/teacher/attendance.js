@@ -61,7 +61,6 @@ export async function onRequestPost(context) {
   ).bind(newId(),user.id,JSON.stringify({sessionId,count:records.length})));
   await env.DB.batch(statements);
 
-  // Telegram xabarlari ixtiyoriy: chat ID va TELEGRAM_BOT_TOKEN sozlangan bo‘lsa yuboriladi.
   const botToken = env.TELEGRAM_BOT_TOKEN;
   if (botToken) {
     const absentIds = records.filter(record => record.status === "absent").map(record => record.enrollmentId);

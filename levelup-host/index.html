@@ -37,7 +37,7 @@
     @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:720px){.topbar{padding:0 14px}.layout{display:block}aside{display:none;position:fixed;z-index:8;inset:64px 0 0 0;width:min(300px,86vw);box-shadow:0 20px 40px #14233b26}.aside-open aside{display:flex}.mobile-menu{display:inline-flex}main{padding:20px 14px}.profile{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:14px}.metric{font-size:23px}.page-head{align-items:flex-start}.form-grid{grid-template-columns:1fr}.auth-card{padding:24px}.topbar .brand{font-size:15px}}
     @media(max-width:390px){.grid{grid-template-columns:1fr}.top-actions{gap:6px}}
-  .nav-heading{padding:14px 13px 4px;color:#8a97ad;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em}aside{overflow:auto}.video-list{margin-top:1rem}.video-list li{padding:8px 0} @media(max-width:720px){.mobile-menu::after{content:"Menyu";margin-left:5px}} 
+  .nav-heading{padding:12px 13px 2px;color:#596982;font-weight:700}aside{overflow:auto}.video-list{margin-top:1rem}.video-list li{padding:8px 0} @media(max-width:720px){.mobile-menu::after{content:"Menyu";margin-left:5px}}
     [hidden]{display:none!important}.app{background:white}.card,.table-wrap,.btn,.nav-btn,input,select,textarea{border-radius:6px;box-shadow:none}.nav-btn.active{background:#2563eb;color:#fff}.nav-btn{font-size:13px;padding:8px 10px}.layout{grid-template-columns:210px minmax(0,1fr)}aside{gap:2px}.dashboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{text-align:left;cursor:pointer;color:#111827}.stat small{color:#667892}.statbody,.legend div,.ring,.ring b{display:flex;align-items:center}.statbody{gap:14px;margin:18px 0}.ring,.ring b{justify-content:center;border-radius:50%;aspect-ratio:1}.ring{width:80px;flex:none}.ring b{width:68%;background:#fff;flex-direction:column}.ring small{font-size:8px}.legend{flex:1}.legend div{gap:5px;font-size:12px;color:#52647e}.legend i{width:7px;height:7px;border-radius:50%}.legend b{margin-left:auto}.editor{margin:12px 0}.editor>summary,.plan-label{cursor:pointer;padding:12px;font-weight:600}.editor>summary{color:#245ed1}.plan-label .badge{float:right}.finder,.tabs,.table-wrap,.drop{margin:10px 0}.tabs{display:flex;background:#f1f4f9;padding:4px;border-radius:6px;flex-wrap:wrap}.tabs button{flex:1;border:0;background:transparent;padding:8px}.tabs .selected{background:white;color:#17479c}.drop{display:grid;gap:12px;padding:22px;border:1px dashed #7da2f3;background:#f6f9ff;border-radius:6px}.drop small{color:#546881}.card+.card{margin-top:12px}.dashboard>.card{margin:0}@media(min-width:721px){#sidebar{position:sticky;top:64px;height:calc(100vh - 64px)}main{padding:22px}}@media(max-width:1000px){.dashboard{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}@media(max-width:720px){.dashboard{grid-template-columns:1fr}.topbar .brand .muted{display:none}}
     @media(min-width:721px){.topbar{position:fixed;left:0;top:0;width:210px;height:56px;padding:0 15px;border-right:1px solid var(--line)}.topbar .brand .muted{display:none}.topbar .brand{font-size:16px}.top-actions{position:fixed;bottom:0;left:0;width:210px;height:96px;background:white;border-top:1px solid var(--line);border-right:1px solid var(--line);padding:9px 14px;display:grid;gap:2px}.top-actions .profile{text-align:left}.top-actions #logout{width:max-content;border:none;padding:3px 0}.quick-video{position:fixed;right:24px;top:15px}.page-head{padding-right:140px;min-height:54px}#sidebar{position:sticky;top:0;height:100vh;padding-top:65px;padding-bottom:108px}.layout{min-height:100vh}.statbody{flex-wrap:wrap}.legend{min-width:100px}}
     @media print{body *{visibility:hidden}.printing,.printing *{visibility:visible}.printing{position:fixed;inset:15%;border:4px double #2463ef;padding:40px;display:flex;flex-direction:column;text-align:center;justify-content:center}.printing:before{content:"Levelup Mathh · SERTIFIKAT";font-weight:800;font-size:32px}.printing:after{content:attr(data-period)}.printing button{display:none}}
@@ -59,7 +59,9 @@
     aside{background:#fbfcfe}
     .nav-btn{border-radius:10px;padding:10px 12px;font-size:14px;transition:background .15s,color .15s}
     .nav-btn.active{background:var(--blue);color:#fff;box-shadow:0 6px 14px #2864ed38}
-        th{text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+    .topbar{backdrop-filter:saturate(1.4) blur(8px)}
+    .quick-video{box-shadow:0 6px 16px #2864ed33}
+    th{text-transform:uppercase;font-size:11px;letter-spacing:.04em}
     tbody tr:hover td{background:#f7faff}
     .badge{padding:4px 10px}
     .stat{transition:transform .15s,box-shadow .15s;border-radius:var(--radius)}.stat:hover{transform:translateY(-2px);box-shadow:0 18px 40px #1d335118}
@@ -74,7 +76,7 @@
       main{padding:16px 12px calc(28px + env(safe-area-inset-bottom))}
       h2{font-size:20px}
       .page-head{padding-right:0!important;min-height:0}
-      .topbar{gap:8px}.topbar .brand{font-size:14px;min-width:0}.topbar .btn{padding:8px 12px;min-height:40px}
+      .quick-video{position:static!important;order:-1}
       .btn{min-height:44px}.nav-btn{padding:13px 12px;font-size:15px}
       input,select,textarea{font-size:16px}
       .card{padding:15px}
@@ -84,22 +86,38 @@
       aside{inset:56px 0 0 0!important;height:auto!important;padding-top:12px!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
       .top-actions{position:static!important;width:auto!important;height:auto!important;border:0!important;padding:0!important;display:flex!important}
     }
-    .grid>.card,.grid>.card+.card{margin:0}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-    </style>
+
+    :root{--ink:#282331;--bg:#faf7f8;--line:#e8dfe3;--muted:#6f626d;--blue:#ad2142;--blue-soft:#fbeaf0;--shadow:0 5px 18px #3d1e2c09}
+    .brand-mark{background:linear-gradient(140deg,#dd3854,#8d1438);border-radius:12px 4px 12px 4px}
+    .page-head{background:linear-gradient(112deg,#36202f,#681f3c 78%,#872340);color:white;padding:21px 24px;border-radius:16px;margin-bottom:18px}
+    .page-head p{color:#efdae2}.page-head p:empty{display:none}
+    .nav-btn.active,.nav-btn.active:hover{background:#90213f;color:white}
+    .nav-btn:focus-visible,button:focus-visible{outline:3px solid #d36a84;outline-offset:2px}
+    .tabs .selected,.editor>summary{color:#99233f}.drop{border-color:#ca869a;background:#fff6f9}
+    .quick-video{background:white;color:#90213f;border:1px solid #d8a4b4}
+    .dashboard .stat{border-top:3px solid #b52d50}.stat .metric{font-variant-numeric:tabular-nums}
+    .dashboard .stat:hover{border-color:#bd8595}.ring{width:78px}
+    .auth-wrap{background:radial-gradient(ellipse at top left,#f8d9e2,transparent 54%),#faf7f8}
+    .table-wrap th{background:#f8f1f4}.table-wrap tbody tr:nth-child(even){background:#fcf9fa}
+    .mobile-shade{display:none}
+    @media(min-width:721px){.page-head{padding-right:164px}.quick-video{top:32px;right:38px}}
+    @media(max-width:720px){.quick-video{display:none!important}.page-head{padding:17px}.nav-btn{min-height:42px}.aside-open .mobile-shade{display:block;position:fixed;inset:64px 0 0;background:#27172263;border:0;z-index:7}.table-wrap{overscroll-behavior-x:contain}.statbody{margin:10px 0}}
+.placement-question{border:1px solid var(--line);border-radius:10px;margin:18px 0;padding:12px}.placement-question legend{font-weight:650}.placement-option{display:flex;gap:10px;align-items:center;padding:8px}.placement-option input{width:auto;margin:0;accent-color:var(--blue)}
+</style>
 </head>
 <body>
   <section id="auth" class="auth-wrap"></section>
   <section id="app" class="app hidden">
     <header class="topbar">
       <div class="row" style="justify-content:flex-start">
-        <button id="menuToggle" class="btn ghost mobile-menu" aria-label="Menyuni ochish">☰</button>
+        <button aria-expanded="false" aria-controls="sidebar" id="menuToggle" class="btn ghost mobile-menu" aria-label="Menyuni ochish">☰</button>
         <div class="brand"><span class="brand-mark">L</span><span>Levelup Mathh <span class="muted">· O‘quv bo‘limi</span></span></div>
       </div>
       <div class="top-actions"><div id="profile" class="profile"></div><button id="logout" class="btn ghost">Chiqish</button></div>
     </header>
     <div class="layout" id="layout">
-      <aside id="sidebar"></aside>
+      <button class="mobile-shade" aria-label="Menyuni yopish"></button><aside id="sidebar"></aside>
       <main id="main"></main>
     </div>
   </section>
@@ -134,7 +152,7 @@
     auth.innerHTML = '<div class="auth-card"><div class="brand"><span class="brand-mark">L</span><span>Levelup Mathh</span></div><h1>'+(setup?"Rahbar hisobini sozlash":"Tizimga kirish")+'</h1><p class="muted">O‘quv bo‘limining xavfsiz boshqaruv paneli</p>'+
       (message?notice(message,"error"):"")+
       (setup?'<form id="setupForm"><div class="field"><label>Bir martalik sozlash kodi</label><input name="secret" required autocomplete="off"></div><div class="field"><label>Ism-familiya</label><input name="fullName" required minlength="2"></div><div class="field"><label>Rahbar logini</label><input name="login" required minlength="4" autocomplete="username"></div><div class="field"><label>Kuchli parol (kamida 12 belgi)</label><input name="password" type="password" required minlength="12" autocomplete="new-password"></div><button class="btn full">Rahbar hisobini yaratish</button></form><p class="small muted">Sozlash kodi faqat birinchi rahbar hisobini yaratish uchun ishlaydi.</p>':
-      '<form id="loginForm"><div class="field"><label>Login</label><input name="login" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div><div class="field"><label>Parol</label><input name="password" type="password" required autocomplete="current-password"></div><button class="btn full">Kirish</button></form><button id="setupLink" class="btn ghost full hidden">Birinchi rahbarni sozlash</button>')+
+      '<form id="loginForm"><div class="field"><label>Login</label><input name="login" required autocomplete="username"></div><div class="field"><label>Parol</label><input name="password" type="password" required autocomplete="current-password"></div><button class="btn full">Kirish</button></form><button id="setupLink" class="btn ghost full hidden">Birinchi rahbarni sozlash</button>')+
       '<p class="small muted">Hisobni rahbar beradi. Parolingizni boshqalarga yubormang.</p></div>';
     const loginForm=document.getElementById("loginForm");
     if(loginForm) loginForm.onsubmit=async e=>{e.preventDefault();const f=new FormData(loginForm);try{await api("/api/auth/login",{method:"POST",body:JSON.stringify({login:f.get("login"),password:f.get("password")})});await load();}catch(err){showAuth(err.message);}};
@@ -143,17 +161,11 @@
     const setupForm=document.getElementById("setupForm");
     if(setupForm) setupForm.onsubmit=async e=>{e.preventDefault();const f=new FormData(setupForm);try{await api("/api/bootstrap",{method:"POST",headers:{"x-bootstrap-secret":String(f.get("secret"))},body:JSON.stringify({login:f.get("login"),fullName:f.get("fullName"),password:f.get("password")})});await load();}catch(err){showAuth(err.message,true);}};
   }
-  const eduLabels={home:"Bosh sahifa",curriculum:"O‘quv reja",courses:"Kurslar va tariflar",teachers:"O‘qituvchilar",master:"Mahorat darslari",groups:"Guruhlar",accounts:"O‘quvchilar",calls:"Kelmaganlar bilan aloqa",quality:"O‘qituvchi sifat nazorati",awards:"Sertifikatlar",move:"Darsni ko‘chirish",finish:"Daraja yakuni",rankTeachers:"O‘qituvchi reytingi",rankStudents:"O‘quvchi reytingi",placement:"Daraja aniqlash testi",survey:"So‘rovnoma (NPS va CSAT)",nigoh:"NIGOH",videos:"Video darslar",tests:"Testlar",salary:"Maosh",assignments:"Vazifalar",practice:"Xatolar ustida ishlash",terms:"To‘lov tartiblari"};
-  const eduIcons={home:"▦",curriculum:"▤",courses:"▥",videos:"▷",tests:"☑",placement:"✎",groups:"♧",master:"✦",move:"◷",calls:"✆",finish:"⚑",accounts:"☺",teachers:"☻",quality:"✔",nigoh:"◎",rankTeachers:"▲",rankStudents:"▲",awards:"☆",survey:"✉",salary:"¤",assignments:"☰",practice:"↻",terms:"¤"};
-  const navGroups={
-    leader:[["Asosiy","home"],["O‘quv jarayoni","curriculum courses videos tests placement"],["Guruhlar va darslar","groups master move calls finish"],["Odamlar","accounts teachers"],["Sifat va hisobotlar","quality nigoh rankTeachers rankStudents awards survey salary"]],
-    teacher:[["Asosiy","home"],["O‘quv jarayoni","videos tests master finish"],["Natijalar","salary rankTeachers awards"]],
-    student:[["Asosiy","home"],["O‘qish","assignments practice master placement"],["Natijalar","rankStudents survey awards"]]
-  };
-  const homeLabel={leader:"Bosh sahifa",teacher:"Mening guruhlarim",student:"Mening kurslarim"};
+  const eduLabels={home:"Bosh sahifa",curriculum:"O‘quv reja",courses:"Kurslar",teachers:"Kuratorlar",master:"Mahorat darslari",groups:"Guruhlar",accounts:"O‘quvchilar",calls:"Davomat",quality:"Sifat nazorati",awards:"Sertifikat kanali",move:"Darsni ko‘chirish",finish:"Daraja yakuni",rankTeachers:"O‘qituvchi reytingi",rankStudents:"O‘quvchi reytingi",placement:"Daraja aniqlash testi",survey:"NPS va CSAT",nigoh:"NIGOH",videos:"Video yuklash",tests:"Test savollari",salary:"Maosh",assignments:"Vazifalar",practice:"Xatolar ustida ishlash",terms:"To‘lov tartiblari"};
+  const eduIcons={practice:"↻",home:"▦",videos:"▷",curriculum:"▤",courses:"▥",groups:"♧",awards:"☆",move:"◷",nigoh:"◎",tests:"☑"};
   const navs={};
-  for(const [role,groups] of Object.entries(navGroups)){
-    navs[role]=groups.flatMap(([heading,ids])=>ids.split(" ").map((id,i)=>[id,eduIcons[id]||"◇",id==="home"?homeLabel[role]:eduLabels[id],i===0?heading:""]));
+  for(const [role,ids] of Object.entries({leader:"home curriculum courses videos tests teachers groups accounts calls rankTeachers rankStudents placement",teacher:"home groups videos tests rankTeachers",student:"home courses assignments practice placement rankStudents"})){
+    navs[role]=ids.split(" ").map(id=>[id,eduIcons[id]||"◇",role==="teacher"&&id==="groups"?"Mening nazoratim":role==="student"&&id==="courses"?"Mening kurslarim":eduLabels[id]]);
   }
   function go(id){currentView=id;layout.classList.remove("aside-open");render()}
   function groupForms(nodes,label){
@@ -166,21 +178,52 @@
     main.querySelector(".page-head").after(input);
     input.oninput=()=>nodes.forEach(node=>node.hidden=!node.textContent.toLowerCase().includes(input.value.toLowerCase().trim()));
   }
-  async function educationView(k,month){
+  async function educationView(k,month,track="basic"){
     const path="/api/education/"+k;
-    const d=await api(path+(month?"?month="+encodeURIComponent(month):""));
+    const d=await api(path+(k==="placement"?"?track="+encodeURIComponent(track):month?"?month="+encodeURIComponent(month):""));
     if(currentView!==k)return;
     main.innerHTML=head(eduLabels[k]);const post=b=>api(path,{method:"POST",body:JSON.stringify(b)});
     if(k==="placement"){
+      const names={basic:"Boshlang‘ich matematika",milliy:"Milliy sertifikat",sat:"SAT Math",legacy:"Qo‘shimcha savollar"};
       const leader=currentUser.role==="leader";
-      main.insertAdjacentHTML("beforeend",'<div class="card"><form id="entry">'+(leader?'<label class="field">Savol<input name="prompt" required maxlength="1000"></label><label class="field">To‘g‘ri javob<input name="answer" required maxlength="200"></label>':d.questions.map((q,i)=>'<label class="field">'+(i+1)+'. '+esc(q.prompt)+'<input required name="'+esc(q.id)+'"></label>').join(""))+(leader||d.questions.length?'<button class="btn">'+(leader?'Savol qo‘shish':'Natijani olish')+'</button>':'Hozircha savol kiritilmagan.')+'</form></div>');
-      if(leader)main.insertAdjacentHTML("beforeend",'<section class="card"><h3>Savollar</h3>'+d.questions.map(q=>'<p>'+esc(q.prompt)+'</p>').join("")+'</section>');
-      main.insertAdjacentHTML("beforeend",'<section class="card"><h3>Test natijalari</h3>'+d.results.map(r=>'<p>'+esc(r.title||"Siz")+' · '+r.correct+' / '+r.total+' · '+esc(r.created_at)+'</p>').join("")+'</section>');
-      document.querySelector("#entry").onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));try{await post(leader?b:{answers:b});await render()}catch(err){alert(err.message)}};return;
+      const level=(n,total)=>n/total<0.4?"Asoslarni mustahkamlash":n/total<0.75?"O‘rta daraja":"Yuqori daraja";
+      const picker='<label class="field">Yo‘nalish<select id="placementTrack">'+Object.entries(names).filter(([id])=>id!=="legacy"||leader||d.hasLegacy).map(([id,name])=>'<option value="'+id+'" '+(id===track?'selected':'')+'>'+name+'</option>').join("")+'</select></label>';
+      const questions=d.questions.map((q,i)=>{
+        const prompt=(i+1)+'. '+esc(q.prompt);
+        if(!q.options)return '<label class="field">'+prompt+(leader?'':'<input name="'+esc(q.id)+'" required maxlength="200">')+'</label>';
+        const choices=q.options.map((value,j)=>'<label class="placement-option"><input type="radio" name="'+esc(q.id)+'" value="'+esc(value)+'" '+(leader?'disabled':'required')+'><span>'+String.fromCharCode(65+j)+') '+esc(value)+'</span></label>').join('');
+        return '<fieldset class="placement-question"><legend>'+prompt+'</legend>'+choices+'</fieldset>';
+      }).join('');
+      main.insertAdjacentHTML("beforeend",picker+'<section class="card"><h3>'+names[track]+' · '+d.questions.length+' ta savol</h3><form id="entry">'+questions+(!leader&&d.questions.length?'<button class="btn">Natijani olish</button>':'')+'</form><div id="placementFeedback" role="status"></div></section>');
+      document.getElementById("placementTrack").onchange=e=>educationView(k,null,e.target.value);
+      if(leader && track==="legacy"){
+        main.insertAdjacentHTML("beforeend",'<form class="card" id="extraQuestion"><label class="field">Savol<input name="prompt" required></label><label class="field">Javob<input name="answer" required></label><button class="btn">Savol qo‘shish</button></form>');
+        document.getElementById("extraQuestion").onsubmit=async e=>{e.preventDefault();try{await post(Object.fromEntries(new FormData(e.target)));await educationView(k,null,track)}catch(err){alert(err.message)}};
+      }
+      main.insertAdjacentHTML("beforeend",'<section class="card"><h3>Natijalar</h3><div id="placementHistory">'+d.results.map(r=>'<p>'+esc(r.title||"Siz")+' · '+esc(names[r.track])+' · '+r.correct+'/'+r.total+' · '+esc(r.created_at)+'</p>').join("")+'</div></section>');
+      document.getElementById("entry").onsubmit=async e=>{
+        e.preventDefault();
+        const form=e.currentTarget,btn=form.querySelector("button"),feedback=document.getElementById("placementFeedback"),history=document.getElementById("placementHistory");
+        if(!btn||btn.disabled)return;
+        btn.disabled=true;
+        try{
+          const r=await post({track,answers:Object.fromEntries(new FormData(form))});
+          const summary=names[track]+' · '+r.correct+' ta to‘g‘ri · '+r.wrong+' ta xato · '+r.percent+'% · '+level(r.correct,r.total);
+          feedback.textContent=summary;
+          history.insertAdjacentHTML("afterbegin",'<p>'+esc(summary)+'</p>');
+          feedback.scrollIntoView({block:"center"});
+        }catch(err){feedback.textContent=err.message;btn.disabled=false}
+      };
+      return;
     }
     if(d.students){
       main.insertAdjacentHTML("beforeend",'<label class="field">Hisobot oyi<input type="month" value="'+esc(d.month)+'"></label>');
       main.querySelector("input").onchange=e=>educationView(k,e.target.value);
+      if(k==="rankStudents"){
+        const tracks={basic:"Boshlang‘ich matematika",milliy:"Milliy sertifikat",sat:"SAT Math",legacy:"Qo‘shimcha savollar"};
+        const rows=d.placement.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.groupNames||"Guruh biriktirilmagan")+'</td><td>'+esc(tracks[r.track])+'</td><td>'+esc(r.percent)+'%</td></tr>').join("");
+        main.insertAdjacentHTML("beforeend",'<section class="card"><h3>Daraja aniqlash testi</h3><p class="muted">Har bir yo‘nalish bo‘yicha shu oydagi eng yuqori natija.</p><div class="table-wrap"><table><thead><tr><th>O‘rin</th><th>Ism-familiya</th><th>Guruh</th><th>Yo‘nalish</th><th>To‘g‘ri javoblar</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">Bu oy uchun natija yo‘q.</td></tr>')+'</tbody></table></div></section>');
+      }
       for(const [key,label] of [["students","O‘quvchilar"],["teachers","O‘qituvchilar"]]){
         if(k==="rankStudents"&&key==="teachers"||k==="rankTeachers"&&key==="students")continue;
         const awards=k==="awards",rows=awards?d[key].slice(0,3):d[key];
@@ -197,18 +240,25 @@
   function shell() {
     auth.classList.add("hidden");app.classList.remove("hidden");
     document.getElementById("profile").innerHTML="<strong>"+esc(currentUser.fullName)+"</strong><span class='role-label'>"+esc(roleNames[currentUser.role])+"</span>";
-    sidebar.innerHTML=(navs[currentUser.role]||[]).map(([id,icon,label,heading])=>(heading?'<small class="nav-heading">'+esc(heading)+'</small>':"")+'<button class="nav-btn '+(currentView===id?"active":"")+'" data-view="'+id+'"><span class="nav-icon">'+icon+'</span>'+label+'</button>').join("");
-    document.getElementById("impBanner")?.remove();
-    if(currentUser.impersonating){app.insertAdjacentHTML("afterbegin",'<div id="impBanner" style="position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:#fff4d6;color:#5c4300;font-size:14px;border-bottom:1px solid #e9d28a"><span>👁 Siz <strong>'+esc(currentUser.fullName)+'</strong> profilini ko‘ryapsiz (faqat ko‘rish rejimi, hech narsa o‘zgarmaydi).</span><button id="stopImp" class="btn secondary">Rahbar profiliga qaytish</button></div>');document.getElementById("stopImp").onclick=async()=>{try{await api("/api/auth/stop-impersonation",{method:"POST",body:"{}"});}catch(err){alert(err.message);}await load();};}
-    document.querySelector(".quick-video")?.remove();
+    const headings={home:"O‘quv bo‘limi"};
+    sidebar.innerHTML=(navs[currentUser.role]||[]).map(([id,icon,label])=>(headings[id]?'<small class="nav-heading">'+headings[id]+'</small>':"")+'<button class="nav-btn '+(currentView===id?"active":"")+'" data-view="'+id+'"><span class="nav-icon">'+icon+'</span>'+label+'</button>').join("");
     sidebar.querySelectorAll("[data-view]").forEach(button=>button.onclick=()=>{currentView=button.dataset.view;layout.classList.remove("aside-open");render();});
-    document.getElementById("menuToggle").onclick=()=>layout.classList.toggle("aside-open");
+    const toggle=document.getElementById("menuToggle");
+    function setMenu(open){
+      layout.classList.toggle("aside-open",open);
+      toggle.setAttribute("aria-expanded",String(open));
+    }
+    toggle.onclick=()=>setMenu(!layout.classList.contains("aside-open"));
+    layout.querySelector(".mobile-shade").onclick=()=>setMenu(false);
+    document.onkeydown=e=>{if(e.key==="Escape" && layout.classList.contains("aside-open")){setMenu(false);toggle.focus()}};
+
     document.getElementById("logout").onclick=async()=>{try{await api("/api/auth/logout",{method:"POST",body:"{}"});}finally{currentUser=null;showAuth();}};
     render();
   }
   function head(title, subtitle="") { return '<div class="page-head"><div><h2>'+esc(title)+'</h2><p>'+esc(subtitle)+'</p></div></div>'; }
   function cardMetric(label,value) { return '<div class="card"><div class="metric-label">'+esc(label)+'</div><div class="metric">'+esc(value)+'</div></div>'; }
   async function render() {
+    document.getElementById("menuToggle").setAttribute("aria-expanded",String(layout.classList.contains("aside-open")));
     sidebar.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
     main.innerHTML='<div class="empty">Yuklanmoqda…</div>';
     try {
@@ -279,24 +329,24 @@
     const d=await api("/api/leader/dashboard"),names={active:"Faol",paused:"To‘xtatilgan",blocked:"Bloklangan",completed:"Tugatgan",archived:"Arxivda"};
     const cards=d.series.map(({label,rows,view})=>{
       const total=rows.reduce((n,r)=>n+r.n,0),active=rows.find(r=>r.status==="active")?.n||0,percent=total?Math.round(100*active/total):0;
-      const colors=["#2463ef","#f09c21","#91a2bb"];let end=0;
-      const gradient=rows.filter(r=>r.n).map((r,i)=>{const start=end;end+=100*r.n/total;return colors[i]+" "+start+"% "+end+"%"}).join(",");
-      return '<button class="card stat" data-to="'+view+'"><strong>'+esc(label)+'</strong><div class="metric">'+active+'</div><small>Jami: '+total+'</small><div class="statbody"><div class="ring" style="background:'+(gradient?'conic-gradient('+gradient+')':'#edf1f7')+'"><b>'+percent+'%<small>FAOL</small></b></div><div class="legend">'+rows.map((r,i)=>'<div><i style="background:'+colors[i]+'"></i>'+esc(names[r.status])+'<b>'+r.n+'</b></div>').join("")+'</div></div></button>';
+      const colors={active:"#ad2142",paused:"#c88719",blocked:"#695583",completed:"#138065",archived:"#85909c"};let end=0;
+      const gradient=rows.filter(r=>r.n).map((r,i)=>{const start=end;end+=100*r.n/total;return (colors[r.status]||"#667788")+" "+start+"% "+end+"%"}).join(",");
+      return '<button class="card stat" data-to="'+view+'"><strong>'+esc(label)+'</strong><div class="metric">'+active+'</div><small>Jami: '+total+'</small><div class="statbody"><div class="ring" style="background:'+(gradient?'conic-gradient('+gradient+')':'#edf1f7')+'"><b>'+percent+'%<small>FAOL</small></b></div><div class="legend">'+rows.map((r,i)=>'<div><i style="background:'+(colors[r.status]||"#667788")+'"></i>'+esc(names[r.status])+'<b>'+r.n+'</b></div>').join("")+'</div></div></button>';
     });
     const finance=d.finance||{};
     const expiring=(d.expiringEnrollments||[]).map(x=>'<li>'+esc(x.fullName)+' · '+esc(x.courseTitle)+' · '+esc(x.endsOn)+'</li>').join("");
     const churn=(d.churnRisk||[]).map(x=>'<li>'+esc(x.fullName)+' · '+esc(x.groupTitle||"Guruhsiz")+' · '+esc(x.absentCount)+' marta kelmagan</li>').join("");
     main.innerHTML=head("Bosh sahifa","Levelup Mathh ERP · Onlayn ta’lim markazi boshqaruv paneli")+
-      '<div class="dashboard">'+cards.join("")+'</div>'+ 
-      '<div class="card" style="margin-top:14px"><h3>To‘lovlar</h3><p>Shu oy tushumi: <strong>'+Number(finance.monthlyRevenue||0).toLocaleString("uz-UZ")+' so‘m</strong> · '+esc(finance.paymentCount||0)+' ta to‘lov</p></div>'+ 
-      '<div class="card" style="margin-top:14px"><h3>Yaqin 5 kunda muddati tugaydigan obunalar</h3><ul>'+(expiring||'<li class="empty">Yaqin obuna tugashlari yo‘q</li>')+'</ul></div>'+ 
+      '<div class="dashboard">'+cards.join("")+'</div>'+
+      '<div class="card" style="margin-top:14px"><h3>To‘lovlar</h3><p>Shu oy tushumi: <strong>'+Number(finance.monthlyRevenue||0).toLocaleString("uz-UZ")+' so‘m</strong> · '+esc(finance.paymentCount||0)+' ta to‘lov</p></div>'+
+      '<div class="card" style="margin-top:14px"><h3>Yaqin 5 kunda muddati tugaydigan obunalar</h3><ul>'+(expiring||'<li class="empty">Yaqin obuna tugashlari yo‘q</li>')+'</ul></div>'+
       '<div class="card" style="margin-top:14px"><h3>Davomat bo‘yicha e’tibor kerak</h3><ul>'+(churn||'<li class="empty">So‘nggi 14 kunda takroriy qoldirish aniqlanmadi</li>')+'</ul></div>';
     main.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>go(b.dataset.to));
   }
   async function accountsView() {
     const [u,c,t,g]=await Promise.all([api("/api/admin/users?role="+(currentView==="teachers"?"teacher":"student")),api("/api/admin/courses"),api("/api/admin/tariffs"),api("/api/admin/groups")]);
     const courses=c.courses||[],tariffs=t.tariffs||[],groups=g.groups||[];
-    const rows=(u.users||[]).map(x=>'<tr><td>'+esc(x.fullName)+'</td><td>'+esc(x.login)+'</td><td>'+esc(roleNames[x.role])+'</td><td>'+esc(x.courseTitle||"—")+'</td><td>'+esc(x.tariffTitle||"—")+'</td><td><span class="badge '+(x.status==="active"?"":"gray")+'">'+esc(x.status)+'</span></td><td><button class="btn secondary" data-reset-user="'+esc(x.id)+'">Parol berish</button> '+(currentView==="accounts"&&x.enrollmentId?'<button class="btn secondary" data-payment="'+esc(x.enrollmentId)+'">To‘lov kiritish</button> ':'')+(x.status==="active"?'<button class="btn ghost" data-impersonate="'+esc(x.id)+'">Profilga kirish</button> ':'')+'<button class="btn ghost" data-user-status="'+esc(x.id)+'" data-next-status="'+(x.status==="active"?"paused":"active")+'">'+(x.status==="active"?"To‘xtatish":"Faollashtirish")+'</button></td></tr>').join("");
+    const rows=(u.users||[]).map(x=>'<tr><td>'+esc(x.fullName)+'</td><td>'+esc(x.login)+'</td><td>'+esc(roleNames[x.role])+'</td><td>'+esc(x.courseTitle||"—")+'</td><td>'+esc(x.tariffTitle||"—")+'</td><td><span class="badge '+(x.status==="active"?"":"gray")+'">'+esc(x.status)+'</span></td><td><button class="btn secondary" data-reset-user="'+esc(x.id)+'">Parol berish</button> '+(currentView==="accounts"&&x.enrollmentId?'<button class="btn secondary" data-payment="'+esc(x.enrollmentId)+'">To‘lov kiritish</button> ':'')+'<button class="btn ghost" data-user-status="'+esc(x.id)+'" data-next-status="'+(x.status==="active"?"paused":"active")+'">'+(x.status==="active"?"To‘xtatish":"Faollashtirish")+'</button></td></tr>').join("");
     main.innerHTML=head(eduLabels[currentView],"Hisoblar va kirish huquqlari")+
       '<div class="card"><h3>Yangi hisob yaratish</h3><form id="accountForm"><div class="form-grid"><div class="field"><label>Ism-familiya</label><input name="fullName" required minlength="2"></div><div class="field"><label>Login</label><input name="login" required minlength="4" pattern="[A-Za-z0-9._-]{4,40}"></div><div class="field"><label>Rol</label><select name="role" id="newRole"><option value="student">O‘quvchi</option><option value="teacher">O‘qituvchi</option></select></div><div class="field student-only"><label>Kurs</label><select name="courseId" id="courseSelect" required><option value="">Kursni tanlang</option>'+courses.filter(x=>x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div><div class="field student-only"><label>Tarif</label><select name="tariffId" id="tariffSelect" required><option value="">Avval kursni tanlang</option></select></div><div class="field student-only"><label>Guruh (ixtiyoriy)</label><select name="groupId"><option value="">Guruhsiz</option>'+groups.filter(x=>x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div></div><div id="accountResult"></div><div class="form-actions"><button class="btn">Hisob ochish</button></div></form></div>'+
       '<div class="card" style="margin-top:14px"><div class="row"><h3>Hisoblar ro‘yxati</h3><span class="muted small">'+(u.users||[]).length+' ta</span></div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Ism</th><th>Login</th><th>Rol</th><th>Kurs</th><th>Tarif</th><th>Holat</th><th>Amallar</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="empty">Hozircha hisob yo‘q</td></tr>')+'</tbody></table></div></div>';
@@ -307,18 +357,22 @@
     document.getElementById("accountForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const result=document.getElementById("accountResult");try{const payload={login:f.get("login"),fullName:f.get("fullName"),role:f.get("role"),courseId:f.get("courseId"),tariffId:f.get("tariffId"),groupId:f.get("groupId")};const d=await api("/api/admin/accounts",{method:"POST",body:JSON.stringify(payload)});result.innerHTML=notice("Login: "+d.account.login+" · Vaqtinchalik parol: "+d.account.temporaryPassword+" · Bu parolni hozir o‘quvchiga bering. Birinchi kirishda almashtiradi.","success");document.getElementById("accountForm").reset();roleSelect.value=currentView==="teachers"?"teacher":"student";syncStudentFields();}catch(err){result.innerHTML=notice(err.message,"error");}};
     main.querySelectorAll("[data-reset-user]").forEach(b=>b.onclick=async()=>{try{const d=await api("/api/admin/users/"+encodeURIComponent(b.dataset.resetUser),{method:"PATCH",body:JSON.stringify({action:"reset_password"})});window.prompt("Bu vaqtinchalik parolni o‘quvchiga xavfsiz yetkazing. Birinchi kirishda almashtiriladi.",d.login+" / "+d.temporaryPassword);}catch(err){alert(err.message);}});
     main.querySelectorAll("[data-payment]").forEach(b=>b.onclick=async()=>{
-      const amountUzs=Number(window.prompt("Qabul qilingan to‘lov summasi (so‘m):"));
+      const amountInput=window.prompt("Qabul qilingan to‘lov summasi (so‘m):");
+      if(amountInput===null||amountInput.trim()==="")return;
+      const amountUzs=Number(amountInput);
       if(!Number.isSafeInteger(amountUzs)||amountUzs<0)return;
-      const days=Number(window.prompt("Obunaga qo‘shiladigan kunlar:","30"));
+      const daysInput=window.prompt("Obunaga qo‘shiladigan kunlar:","30");
+      if(daysInput===null||daysInput.trim()==="")return;
+      const days=Number(daysInput);
       if(!Number.isInteger(days)||days<1||days>365)return;
       const methodInput=window.prompt("To‘lov turi: cash, card, payme, click yoki transfer","cash");
       if(methodInput===null)return;
+      if(!["cash","card","payme","click","transfer"].includes(methodInput.trim().toLowerCase())){alert("To‘lov turini ro‘yxatdan tanlang.");return;}
       try{
         await api("/api/admin/payments",{method:"POST",body:JSON.stringify({enrollmentId:b.dataset.payment,amountUzs,days,method:methodInput.trim().toLowerCase()})});
         await render();
       }catch(err){alert(err.message);}
     });
-    main.querySelectorAll("[data-impersonate]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/impersonate",{method:"POST",body:JSON.stringify({userId:b.dataset.impersonate})});await load();}catch(err){alert(err.message);}});
     main.querySelectorAll("[data-user-status]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/users/"+encodeURIComponent(b.dataset.userStatus),{method:"PATCH",body:JSON.stringify({action:"status",status:b.dataset.nextStatus})});await render();}catch(err){alert(err.message);}});
   }
   async function coursesView() {
@@ -436,12 +490,12 @@
     const d=await api("/api/student/home");const courses=d.courses||[];
     const blocks=courses.map(c=>'<div class="card course-card"><div class="row"><div><h3>'+esc(c.courseTitle)+'</h3><div class="muted small">'+esc(c.tariffTitle)+(c.groupTitle?" · "+esc(c.groupTitle):"")+'</div></div><span class="badge">Faol</span></div><div class="muted small">Amal qilish muddati: '+esc(c.endsOn||"cheklanmagan")+'</div>'+
       (c.lessons||[]).map(l=>'<div><div class="lesson"><div><strong>'+esc(l.title)+'</strong>'+(l.description&&l.progressStatus!=="locked"?'<details><summary>Darsni o‘qish</summary><p style="white-space:pre-line;max-width:70ch">'+esc(l.description)+'</p></details>':'')+'</div><div><span class="badge '+(l.progressStatus==="completed"?"":"gray")+'">'+esc(l.progressStatus==="completed"?"Bajarilgan":l.progressStatus==="available"?"Ochiq":l.progressStatus==="in_progress"?"Jarayonda":"Yopiq")+'</span> '+(l.quizId&&l.progressStatus!=="locked"?'<button class="btn secondary" data-quiz="'+esc(l.quizId)+'" data-mount="quiz-'+esc(l.id)+'">Test</button>':"")+'</div></div>'+
-      (l.hasVideo&&l.progressStatus!=="locked"?'<div style="position:relative;margin-top:8px"><video controls playsinline preload="none" controlsList="nodownload" oncontextmenu="return false" style="width:100%;max-height:360px;border-radius:12px;background:#111" src="/api/student/media/'+encodeURIComponent(l.id)+'"></video><span style="position:absolute;top:12px;right:14px;background:#00000066;color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;pointer-events:none">'+esc(currentUser.login)+'</span></div>':"")+ 
+      (l.hasVideo&&l.progressStatus!=="locked"?'<div style="position:relative;margin-top:8px"><video controls playsinline preload="none" controlsList="nodownload" oncontextmenu="return false" style="width:100%;max-height:360px;border-radius:12px;background:#111" src="/api/student/media/'+encodeURIComponent(l.id)+'"></video><span style="position:absolute;top:12px;right:14px;background:#00000066;color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;pointer-events:none">'+esc(currentUser.login)+'</span></div>':"")+
       '<div id="quiz-'+esc(l.id)+'"></div></div>').join("")+'</div>').join("");
     const summary=d.summary||{};
     const attendancePercent=summary.attendanceTotal?Math.round(100*summary.attendanceAttended/summary.attendanceTotal):0;
     main.innerHTML=head("Mening kurslarim","Sizga biriktirilgan tarif, dars va natijalar")+
-      '<div class="card"><strong>Davomat:</strong> '+esc(summary.attendanceAttended||0)+' / '+esc(summary.attendanceTotal||0)+' ta dars ('+attendancePercent+'%) · <strong>Qayta ishlash kerak:</strong> '+esc(summary.openErrorCount||0)+' ta savol</div>'+ 
+      '<div class="card"><strong>Davomat:</strong> '+esc(summary.attendanceAttended||0)+' / '+esc(summary.attendanceTotal||0)+' ta dars ('+attendancePercent+'%) · <strong>Qayta ishlash kerak:</strong> '+esc(summary.openErrorCount||0)+' ta savol</div>'+
       '<div class="stack">'+(blocks||'<div class="card empty">Faol kurs topilmadi. Rahbaringiz bilan bog‘laning.</div>')+'</div>';
     main.querySelectorAll("[data-quiz]").forEach(button=>button.onclick=()=>openQuiz(button.dataset.quiz,button.dataset.mount));
   }

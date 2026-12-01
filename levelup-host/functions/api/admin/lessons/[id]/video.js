@@ -53,25 +53,14 @@ export async function onRequestPost({ request, env, data, params }) {
     const mime = (request.headers.get("content-type") || "").split(";")[0].trim();
     if (!["video/mp4", "video/webm"].includes(mime)) return json({ error: "Hozircha MP4 yoki WebM video qabul qilinadi." }, 415);
     if (index === 0) {
-      // Xotira: tugallangan videolar + hozir yuklanayotgan (1 soatdan yangi) bo'laklar.
       const used = await env.DB.prepare("SELECT COALESCE(SUM(video_bytes),0) AS n FROM lessons").first("n");
-      const pending = await env.DB.prepare(
-        `SELECT COALESCE(SUM(LENGTH(c.bytes)),0) AS n
-         FROM video_chunks c JOIN lessons l ON l.id = c.lesson_id
-         WHERE c.version <> COALESCE(l.video_key, '') AND c.version <> ?
-           AND c.created_at > datetime('now', '-1 hour')`
-      ).bind(version).first("n");
-      // Shu darsning joriy videosi almashtirilganda eskisi o'chadi, shuning uchun uning hajmi ayirib tashlanadi.
-      if (used - (lesson.videoBytes || 0) + pending + size > STORAGE_CAP_BYTES) {
+      if (used + size > STORAGE_CAP_BYTES) {
         return json({ error: "Video xotirasi to‘lgan. Eski videolarni almashtiring yoki kichikroq video yuklang." }, 507);
       }
-      // Faqat tashlab ketilgan (1 soatdan eski) tugallanmagan yuklashlar tozalanadi:
-      // boshqa kishining hozir davom etayotgan yuklashi buzilmaydi. Joriy video tegilmaydi.
+      // Tugallanmay qolgan avvalgi urinishlarni tozalash (joriy video tegilmaydi).
       await env.DB.prepare(
-        `DELETE FROM video_chunks
-         WHERE lesson_id = ? AND version <> COALESCE((SELECT video_key FROM lessons WHERE id = ?), '')
-           AND version <> ? AND (created_at IS NULL OR created_at < datetime('now', '-1 hour'))`
-      ).bind(lesson.id, lesson.id, version).run();
+        "DELETE FROM video_chunks WHERE lesson_id = ? AND version <> COALESCE((SELECT video_key FROM lessons WHERE id = ?), '')"
+      ).bind(lesson.id, lesson.id).run();
     }
     const body = await request.arrayBuffer();
     const expected = index < total - 1 ? PART_BYTES : size - (total - 1) * PART_BYTES;
@@ -79,7 +68,7 @@ export async function onRequestPost({ request, env, data, params }) {
     const statements = [];
     for (let offset = 0; offset < body.byteLength; offset += CHUNK_BYTES) {
       statements.push(env.DB.prepare(
-        "INSERT OR REPLACE INTO video_chunks (lesson_id, version, seq, mime, bytes, created_at) VALUES (?, ?, ?, ?, ?, datetime('now'))"
+        "INSERT OR REPLACE INTO video_chunks (lesson_id, version, seq, mime, bytes) VALUES (?, ?, ?, ?, ?)"
       ).bind(lesson.id, version, (index * PART_BYTES + offset) / CHUNK_BYTES, mime, body.slice(offset, offset + CHUNK_BYTES)));
     }
     await env.DB.batch(statements);

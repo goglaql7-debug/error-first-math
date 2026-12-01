@@ -76,15 +76,20 @@ export async function onRequestGet({ env, data }) {
        WHERE e.student_id = ?`
     ).bind(user.id).first(),
     env.DB.prepare(
-      `SELECT COUNT(*) AS n FROM (
-         SELECT a.question_id AS qid, a.is_correct AS ok,
-                ROW_NUMBER() OVER (PARTITION BY a.question_id ORDER BY t.completed_at DESC) AS rn
+      `WITH events AS (
+         SELECT a.question_id AS qid, a.is_correct AS ok, t.completed_at AS at, 1 AS src
          FROM quiz_attempt_answers a
          JOIN quiz_attempts t ON t.id = a.attempt_id
          JOIN enrollments e ON e.id = t.enrollment_id
          WHERE e.student_id = ?
-       ) WHERE rn = 1 AND ok = 0`
-    ).bind(user.id).first(),
+         UNION ALL
+         SELECT p.question_id, p.is_correct, p.created_at, 2
+         FROM practice_attempts p WHERE p.student_id = ?
+       ), latest AS (
+         SELECT qid, ok, ROW_NUMBER() OVER (PARTITION BY qid ORDER BY at DESC, src DESC) AS rn
+         FROM events
+       ) SELECT COUNT(*) AS n FROM latest WHERE rn = 1 AND ok = 0`
+    ).bind(user.id, user.id).first(),
   ]);
 
   return json({

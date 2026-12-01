@@ -26,11 +26,7 @@ export async function onRequestPost({ request, env, data }) {
     tariff = await env.DB.prepare(
       "SELECT t.course_id, t.duration_days FROM tariffs t JOIN courses c ON c.id = t.course_id WHERE t.id = ? AND t.status = 'active' AND c.status = 'active'"
     ).bind(tariffId).first();
-    if (!tariff || tariff.course_id !== courseId) {
-      const course = await env.DB.prepare("SELECT status FROM courses WHERE id = ?").bind(courseId).first();
-      if (course && course.status !== "active") return json({ error: "Kurs hali faol emas (qoralama). Avval kursni faollashtiring." }, 400);
-      return json({ error: "Tanlangan tarif shu kursga tegishli emas yoki faol emas." }, 400);
-    }
+    if (!tariff || tariff.course_id !== courseId) return json({ error: "Tanlangan tarif shu kursga tegishli emas." }, 400);
     if (groupId) {
       const group = await env.DB.prepare("SELECT id FROM student_groups WHERE id = ? AND course_id = ? AND status = 'active'")
         .bind(groupId, courseId).first();

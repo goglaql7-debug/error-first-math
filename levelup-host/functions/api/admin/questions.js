@@ -71,6 +71,13 @@ export async function onRequestDelete({ request, env, data }) {
     return json({ error: "Savol topilmadi yoki ruxsat yo‘q." }, 404);
   }
 
+  const used = await env.DB.prepare(
+    `SELECT 1 FROM quiz_attempt_answers WHERE question_id = ?
+     UNION ALL
+     SELECT 1 FROM practice_attempts WHERE question_id = ? LIMIT 1`
+  ).bind(questionId, questionId).first();
+  if (used) return json({ error: "Bu savolda natijalar mavjud, shuning uchun uni o‘chirib bo‘lmaydi." }, 409);
+
   await env.DB.prepare("DELETE FROM questions WHERE id = ?").bind(questionId).run();
   return json({ ok: true });
 }

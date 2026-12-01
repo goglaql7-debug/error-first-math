@@ -1,5 +1,11 @@
 import {json,newId,readJson,requireSameOrigin} from "../../_lib/auth.js";
 
+const placementTracks = ["basic", "milliy", "sat"];
+function numericAnswer(value) {
+ const parts = String(value).trim().replace("−","-").replace(",",".").split("/");
+ if (parts.length > 2 || !parts.every(x => /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x.trim()))) return NaN;
+ return Number(parts[0]) / Number(parts[1] ?? 1);
+}
 const configs={
  calls:{title:"Davomat",target:"O‘quvchi va dars",source:"absent",field:"Aloqa natijasi",options:["Bog‘lanildi","Javob bermadi","Qayta qo‘ng‘iroq"]},
  quality:{title:"Sifat nazorati",target:"O‘qituvchi",source:"teacher",field:"Dars sifati (1–5)",min:1,max:5},
@@ -40,15 +46,25 @@ async function rankings(db,teacher,month){
 export async function onRequestGet({request,data,env,params}){
  const u=data.user,k=params.kind,db=env.DB;
  if(k==="placement"&&u&&!u.must_change_password){
- const questions=(await db.prepare("SELECT id,prompt FROM placement_questions ORDER BY rowid").all()).results;
- const results=await (u.role==="leader"?db.prepare("SELECT u.full_name title,r.* FROM placement_results r JOIN users u ON u.id=r.student ORDER BY r.created_at DESC LIMIT 100"):db.prepare("SELECT correct,total,created_at FROM placement_results WHERE student=? ORDER BY created_at DESC LIMIT 10").bind(u.id)).all();
- return json({questions,results:results.results});}
+ const track=new URL(request.url).searchParams.get("track") || "basic";
+ if(!placementTracks.includes(track) && track!=="legacy")return json({error:"Yo‘nalishni tanlang."},400);
+ const questions=(await db.prepare("SELECT id,prompt,options_json FROM placement_questions WHERE track=? ORDER BY id").bind(track).all()).results;
+ const results=await (u.role==="leader"?db.prepare("SELECT u.full_name title,r.* FROM placement_results r JOIN users u ON u.id=r.student ORDER BY r.created_at DESC LIMIT 100"):db.prepare("SELECT track,correct,total,created_at FROM placement_results WHERE student=? ORDER BY created_at DESC LIMIT 10").bind(u.id)).all();
+ const hasLegacy=Boolean(await db.prepare("SELECT 1 FROM placement_questions WHERE track='legacy' LIMIT 1").first());
+ return json({track,questions:questions.map(({id,prompt,options_json})=>({id,prompt,options:JSON.parse(options_json)})),hasLegacy,results:results.results});}
  if(!allowed(u,k,false))return json({error:"Ruxsat yo‘q."},403);
  const url=new URL(request.url),month=url.searchParams.get("month")||new Date(Date.now()+18000000).toISOString().slice(0,7);
  if(!/^\d{4}-\d{2}$/.test(month))return json({error:"Oyni tekshiring."},400);
  if(k==="awards"||k==="rankStudents"||k==="rankTeachers"){
  const [students,teachers]=await Promise.all([rankings(db,false,month),rankings(db,true,month)]);
- return json({students,teachers,month});}
+ const placement=k==="rankStudents" ? (await db.prepare(`
+   SELECT u.full_name name,r.track,MAX(ROUND(100.0*r.correct/r.total,2)) percent,
+     (SELECT GROUP_CONCAT(title, ', ') FROM (SELECT DISTINCT g.title FROM enrollments e
+      JOIN student_groups g ON g.id=e.group_id WHERE e.student_id=u.id AND e.status='active' ORDER BY g.title)) groupNames
+   FROM placement_results r JOIN users u ON u.id=r.student
+   WHERE r.total>0 AND strftime('%Y-%m',r.created_at,'+5 hours')=?
+   GROUP BY u.id,r.track ORDER BY percent DESC,name,r.track,u.id`).bind(month).all()).results : [];
+ return json({students,teachers,month,placement});}
  const config=configs[k];if(!config)return json({error:"Topilmadi"},404);
  let filter="",bindings=[k];
  if(u.role==="student"&&k==="master"){filter=" AND r.target IN (SELECT group_id FROM enrollments WHERE student_id=? AND status='active')";bindings.push(u.id);}
@@ -60,12 +76,15 @@ export async function onRequestPost({request,data,env,params}){
  const u=data.user,k=params.kind,db=env.DB,b=await readJson(request);
  if(!requireSameOrigin(request)||!u||u.must_change_password||!b)return json({error:"So‘rov rad etildi."},403);
  if(k==="placement"){
- if(u.role==="leader"&&b.prompt?.trim()&&b.answer?.trim()){await db.prepare("INSERT INTO placement_questions VALUES(?,?,?)").bind(newId(),b.prompt.trim().slice(0,1000),b.answer.trim().toLowerCase().slice(0,200)).run();return json({ok:true});}
+ if(u.role==="leader"&&b.prompt?.trim()&&b.answer?.trim()){await db.prepare("INSERT INTO placement_questions(id,prompt,answer) VALUES(?,?,?)").bind(newId(),b.prompt.trim().slice(0,1000),b.answer.trim().toLowerCase().slice(0,200)).run();return json({ok:true});}
  if(u.role!=="student")return json({error:"Ruxsat yo‘q"},403);
- const qs=(await db.prepare("SELECT * FROM placement_questions").all()).results;
+ const track=b.track||"legacy";
+ if(!placementTracks.includes(track)&&track!=="legacy")return json({error:"Yo‘nalish tanlanmagan."},400);
+ const qs=(await db.prepare("SELECT id,answer,options_json FROM placement_questions WHERE track=?").bind(track).all()).results;
  if(!qs.length||qs.some(q=>!String(b.answers?.[q.id]??"").trim()))return json({error:"Barcha savollarga javob bering."},400);
- const correct=qs.filter(q=>String(b.answers[q.id]).trim().toLowerCase()===q.answer).length;
- await db.prepare("INSERT INTO placement_results(id,student,correct,total) VALUES(?,?,?,?)").bind(newId(),u.id,correct,qs.length).run();return json({correct,total:qs.length});}
+ if(qs.some(q=>q.options_json && !JSON.parse(q.options_json).includes(b.answers[q.id])))return json({error:"Har bir savol uchun variant tanlang."},400);
+ const correct=qs.filter(q=>track==="legacy" ? String(b.answers[q.id]).trim().toLowerCase()===q.answer : Math.abs(numericAnswer(b.answers[q.id])-numericAnswer(q.answer)) < 1e-9).length;
+ await db.prepare("INSERT INTO placement_results(id,student,correct,total,track) VALUES(?,?,?,?,?)").bind(newId(),u.id,correct,qs.length,track).run();return json({correct,total:qs.length,wrong:qs.length-correct,percent:Math.round(10000*correct/qs.length)/100});}
  const c=configs[k];if(!c||!allowed(u,k,true))return json({error:"Ruxsat yo‘q."},403);
  const target=k==="survey"?u.id:b.target,v=String(b.value??"").trim(),note=String(b.note||"").trim();
  if(!v||note.length>2000||(c.options&&!c.options.includes(v))||(c.min!==undefined&&(!Number.isInteger(Number(v))||Number(v)<c.min||Number(v)>c.max))||(c.date&&!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)))return json({error:"Qiymatni tekshiring."},400);

@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env }) {
   ).bind(tokenHash, id).run();
 
   return json({ ok: true, message: "Rahbar hisobi yaratildi. Parolni almashtiring." }, 201, {
-    "set-cookie": sessionCookie(token, request),
+    "set-cookie": sessionCookie(token),
   });
 }
 
