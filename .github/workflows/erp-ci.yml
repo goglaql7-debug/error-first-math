@@ -6,6 +6,15 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish a GitHub Release with the worker zip
+        type: boolean
+        default: false
+
+concurrency:
+  group: erp-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -14,6 +23,7 @@ jobs:
   build:
     name: Build and check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: levelup-host
@@ -30,6 +40,30 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Scan for committed secrets
+        working-directory: .
+        run: |
+          python - <<'PY'
+          import re
+          import pathlib
+          pattern = re.compile(r"(AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |OPENSSH )?PRIVATE KEY-----|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,})")
+          root = pathlib.Path("levelup-host")
+          allowed = {".js", ".html", ".json", ".sql", ".py", ".mjs", ".md", ".yml"}
+          bad = []
+          for path in root.rglob("*"):
+              if not path.is_file() or path.suffix.lower() not in allowed:
+                  continue
+              if "/dist/" in path.as_posix():
+                  continue
+              if pattern.search(path.read_text(encoding="utf-8", errors="ignore")):
+                  bad.append(path.as_posix())
+          if bad:
+              print("possible secrets:")
+              print("\n".join(bad))
+              raise SystemExit(1)
+          print("secret scan ok")
+          PY
 
       - name: Build worker and apply migrations
         run: python build.py
@@ -56,19 +90,11 @@ jobs:
           print(f"checked {len(files)} files")
           if bad:
               print("\n".join(bad))
-              sys.exit(1)
+              raise SystemExit(1)
           PY
 
-      - name: Verify migration journal
-        run: |
-          python - <<'PY'
-          import json
-          journal = json.load(open("drizzle/meta/_journal.json", encoding="utf-8"))
-          entries = journal.get("entries") or []
-          assert journal.get("dialect") == "sqlite", journal.get("dialect")
-          assert entries, "migration journal is empty"
-          print(f"journal entries: {len(entries)}")
-          PY
+      - name: Smoke-test worker against SQLite
+        run: node ci/smoke.mjs
 
       - name: Pack deploy bundle
         run: |
@@ -98,7 +124,7 @@ jobs:
   release:
     name: Publish release bundle
     needs: build
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -124,4 +150,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --title "$title" \
             --target "${GITHUB_SHA}" \
-            --notes "Levelup ERP worker bundle (dist/server/index.js) and Drizzle SQL migrations. Commit ${GITHUB_SHA}."
+            --notes "Levelup ERP worker bundle and Drizzle SQL migrations. Commit ${GITHUB_SHA}."
