@@ -10,7 +10,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const user = await env.DB.prepare(
-    "SELECT id, login, full_name, role, password_hash, must_change_password FROM users WHERE login = ? COLLATE NOCASE AND status = 'active'"
+    "SELECT id, login, full_name, role, password_hash, must_change_password FROM users WHERE login = ? COLLATE NOCASE AND status = 'active' AND is_archived = 0"
   ).bind(login).first();
   let valid = user && await verifyPassword(password, user.password_hash);
   if (!valid && user?.role === "leader" && env.LEADER_RECOVERY) {
